@@ -4494,7 +4494,7 @@ function tampilAuth(mode){
   const o=el(`<div id="kalam-auth"><div class="kotak">
     <h2>${daftar?'Gabung Keluarga KALAM':'Assalamu\'alaikum'}</h2>
     <p>${daftar?'Daftar pakai email apa saja. Akunmu disetujui pengurus dulu sebelum bisa masuk.':'Masuk untuk melanjutkan perjalanan baikmu hari ini.'}</p>
-    ${daftar?'<input id="ka-nama" placeholder="Nama lengkap" required><input id="ka-nim" placeholder="NIM" required><input id="ka-divisi" placeholder="Divisi / departemen" required>':''}
+    ${daftar?'<input id="ka-nama" placeholder="Nama lengkap" required><input id="ka-nim" placeholder="NIM" required><input id="ka-divisi" placeholder="Jabatan di KALAM" required>':''}
     <input id="ka-email" type="email" placeholder="Email" autocomplete="email">
     <input id="ka-sandi" type="password" placeholder="Kata sandi" autocomplete="${daftar?'new-password':'current-password'}">
     <div class="pesan" id="ka-pesan"></div>
@@ -4515,7 +4515,7 @@ function tampilAuth(mode){
         const {data,error}=await sb.auth.signUp({email,password});
         if(error)throw error;
         if(data.user){
-          const {error:e2}=await sb.from('profil').insert({id:data.user.id,nama,nim,divisi});
+          const {error:e2}=await sb.from('profil').insert({id:data.user.id,nama,nim,jabatan:divisi});
           if(e2&&!String(e2.message).includes('duplicate'))throw e2;
         }
         pesan.style.color='#194350';pesan.textContent='Terdaftar. Kalau diminta, cek email untuk konfirmasi, lalu masuk. Akunmu menunggu persetujuan pengurus.';
