@@ -4601,6 +4601,11 @@ async function mulai(){
   profilSaya=profil;
   if(!profil||profil.status!=='disetujui'){tampilMenunggu();return}
   document.getElementById('kalam-auth')?.remove();
+  const labelPeran={admin_inti:'Admin Inti',pengurus:'Pengurus',anggota:'Anggota KALAM'};
+  document.querySelectorAll('*').forEach(x=>{
+    if(x.children.length===0&&x.textContent.trim()==='Anggota KALAM')x.textContent=profil.jabatan||labelPeran[profil.peran]||'Anggota KALAM';
+    if(x.children.length===0&&x.textContent.trim()==='Gilang Ramadan'&&profil.nama)x.textContent=profil.nama;
+  });
   muatPengumuman();
   if(profil.peran==='admin_inti'&&!document.getElementById('kalam-admin-btn')){
     const b=el('<button id="kalam-admin-btn">Dashboard Admin</button>');
