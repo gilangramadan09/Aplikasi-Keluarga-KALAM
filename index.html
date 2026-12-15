@@ -124,7 +124,10 @@
       }
       .topbar .bell::after { content: ""; position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); border: 1.5px solid var(--teal); }
       .topbar .profile-mini {
-        width: 41px; height: 41px; border-radius: 50%; border: 0;
+        position: relative; flex: none; box-sizing: border-box;
+        width: 41px; height: 41px; border-radius: 50%; border: 0; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden; text-align: center; line-height: 1;
         background: var(--gold); color: var(--teal-dark);
         font-family: var(--font-display); font-size: 13px; font-weight: 850;
       }
@@ -405,10 +408,17 @@
 
       /* ---------- Beranda ---------- */
       .avatar {
-        flex: none; width: 50px; height: 50px; border-radius: 50%;
+        position: relative; flex: none; width: 50px; height: 50px; border-radius: 50%;
+        overflow: hidden; text-align: center; line-height: 1;
         background: var(--gold); color: var(--teal-dark); font-family: var(--font-display); font-weight: 850; font-size: 15px;
         display: flex; align-items: center; justify-content: center;
       }
+      .avatar-initials { display: block; line-height: 1; letter-spacing: 0; }
+      .avatar-photo {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        display: block; object-fit: cover; object-position: center;
+      }
+      .has-profile-photo .avatar-initials { visibility: hidden; }
       .date-box {
         flex: none; width: 50px; text-align: center; padding: 10px 0 8px;
         background: var(--gold-soft); border-radius: 25px 25px 13px 13px;
@@ -445,41 +455,97 @@
       }
 
       .overview-grid { display: grid; gap: 12px; margin-top: 14px; }
-      /* Konsistensi dan progres berbagi satu permukaan, dipisah garis
-         rambut saja — dua angka yang langsung kebaca sekali lirik. */
+      /* Konsistensi dan progres dibaca seperti catatan kecil, bukan
+         papan angka: hari-harinya tinggal di lengkung emas, ceritanya
+         mengalir di sebelahnya, lalu progres hari ini menyusul di
+         bawah dengan sedikit menjorok. Tanpa garis pemisah — yang
+         mengatur ritmenya hanya spasi dan warna yang lembut. */
       .today-strip {
-        background: #fffdf8; border: 1px solid rgba(217, 205, 176, .55);
-        border-radius: 24px; padding: 16px 18px 6px;
-        box-shadow: 0 8px 24px rgba(25, 67, 80, .04); box-sizing: border-box;
+        display: grid; grid-template-columns: auto 1fr;
+        grid-template-areas: "arch streak" "progress progress";
+        column-gap: 18px; row-gap: 20px;
+        background: #fffdf8; border-radius: 28px;
+        padding: 22px 20px 20px;
+        box-shadow: 0 10px 28px rgba(25, 67, 80, .05); box-sizing: border-box;
       }
-      .today-cols { display: grid; grid-template-columns: .92fr 1.08fr; }
-      .streak-part { padding-right: 16px; min-width: 0; }
-      .progress-part { padding-left: 18px; border-left: 1px solid rgba(217, 205, 176, .65); min-width: 0; }
-      .today-label {
-        display: flex; align-items: center; gap: 6px;
-        font-size: 12px; font-weight: 780; color: var(--muted); line-height: 1.35;
+      .streak-arch {
+        grid-area: arch; align-self: center;
+        width: 78px; box-sizing: border-box; text-align: center;
+        background: var(--gold-soft); color: var(--gold-dark);
+        border-radius: 999px 999px 20px 20px; padding: 16px 6px 13px;
       }
-      .today-label svg { flex: none; }
-      .streak-part .today-label svg { color: #a17b27; }
-      .progress-part .today-label svg { color: var(--teal); }
-      .today-number {
-        font-family: var(--font-display); font-size: 29px; font-weight: 850;
-        letter-spacing: -.025em; line-height: 1.15; margin-top: 5px; color: var(--ink);
+      .streak-arch svg { display: block; margin: 0 auto; }
+      .streak-arch .streak-days {
+        display: block; font-family: var(--font-display); font-size: 34px;
+        font-weight: 850; letter-spacing: -.03em; line-height: 1.1;
+        color: var(--teal-dark); margin-top: 3px;
       }
-      .today-number small { font-family: var(--font-ui); font-size: 12.5px; font-weight: 650; color: var(--muted); letter-spacing: 0; }
-      .progress-part .today-number { color: var(--teal); }
-      .today-micro { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+      .streak-arch small { display: block; font-size: 12px; font-weight: 750; line-height: 1.3; }
+      .streak-copy { grid-area: streak; align-self: center; min-width: 0; }
+      .today-label { font-size: 13px; font-weight: 820; line-height: 1.4; color: var(--gold-dark); }
+      .streak-copy .today-sentence { font-size: 14px; line-height: 1.65; color: #3c4c51; margin-top: 4px; max-width: 42ch; }
+      .progress-part {
+        grid-area: progress; min-width: 0; margin-left: 26px;
+        display: flex; flex-direction: column;
+      }
+      .progress-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .progress-head .today-label {
+        font-family: var(--font-display); font-size: 15px; font-weight: 820;
+        letter-spacing: -.01em; color: var(--teal);
+      }
+      .progress-count {
+        font-family: var(--font-display); font-size: 13px; font-weight: 820;
+        color: var(--teal); background: #e7efed; border-radius: 999px; padding: 4px 12px;
+      }
       .progress-track { height: 8px; border-radius: 999px; background: #efe8d6; overflow: hidden; }
       .progress-fill { height: 100%; border-radius: 999px; background: var(--teal); transition: width .35s ease; }
-      .progress-part .progress-track { height: 6px; background: #dde7e3; margin-top: 9px; }
-      .today-link {
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        width: 100%; background: none; border: 0;
-        border-top: 1px solid rgba(217, 205, 176, .6);
-        margin-top: 13px; padding: 11px 0; min-height: 44px;
-        color: var(--teal); font-size: 13.5px; font-weight: 820; text-align: left;
+      /* Bilahnya seperti tujuh langkah kecil di atas pasir hangat,
+         jadi sebelum ada yang selesai pun jalannya sudah kelihatan
+         ramah: titik emasnya menunggu di tempatmu berpijak. */
+      .progress-part .progress-track {
+        position: relative; height: 14px; background: #f1e4c3;
+        overflow: visible; margin: 13px 5px 0;
       }
-      .today-link span { color: #a17b27; font-size: 15px; }
+      .progress-part .progress-track::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+        background: repeating-linear-gradient(90deg,
+          transparent 0, transparent calc(100% / 7 - 2px),
+          #fffdf8 calc(100% / 7 - 2px), #fffdf8 calc(100% / 7));
+      }
+      .progress-knob {
+        position: absolute; top: 50%; z-index: 2;
+        width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%;
+        background: var(--gold); border: 3px solid #fffdf8;
+        box-shadow: 0 2px 7px rgba(124, 92, 14, .28);
+        transform: translate(-50%, -50%); transition: left .35s ease;
+      }
+      .progress-part .today-sentence { font-size: 13.5px; line-height: 1.65; color: #54666d; margin-top: 12px; max-width: 52ch; }
+      .today-link {
+        align-self: flex-end;
+        display: inline-flex; align-items: center; gap: 9px;
+        background: var(--teal); border: 0; border-radius: 999px;
+        margin-top: 14px; padding: 0 19px; min-height: 45px;
+        color: #fff; font-size: 13.5px; font-weight: 820;
+        transition: background .2s ease;
+      }
+      .today-link:hover { background: var(--teal-2); }
+      .today-link span { color: #e3bf62; font-size: 15px; }
+      @media (max-width: 370px) {
+        .today-strip { padding: 19px 17px 18px; column-gap: 15px; }
+        .streak-arch { width: 70px; }
+        .progress-part { margin-left: 16px; }
+      }
+      @media (min-width: 760px) {
+        /* Di layar lebar lengkungnya tetap di kiri dan progresnya
+           sejajar dengan cerita di sebelahnya, bukan kembali jadi
+           dua kolom yang sama besar. */
+        .today-strip {
+          grid-template-areas: "arch streak" "arch progress";
+          column-gap: 24px; row-gap: 18px; padding: 25px 28px 23px;
+        }
+        .streak-arch { align-self: start; width: 84px; }
+        .progress-part { margin-left: 0; }
+      }
 
       /* Sapaan perasaan: satu baris hangat yang seluruhnya bisa diketuk */
       .mood-row {
@@ -823,6 +889,26 @@
       .profile-card .avatar { width: 60px; height: 60px; font-size: 18px; }
       .profile-card h3 { font-family: var(--font-display); font-size: 20px; font-weight: 770; letter-spacing: -.02em; }
       .profile-card p { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.65; overflow-wrap: anywhere; }
+      .profile-identity-card { display: block; }
+      .profile-identity { display: flex; gap: 15px; align-items: center; }
+      .profile-photo-tools { position: relative; margin-top: 18px; }
+      .profile-photo-input {
+        position: absolute; width: 1px; height: 1px; opacity: 0;
+        pointer-events: none;
+      }
+      .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+      .profile-photo-actions .btn-teal {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .profile-photo-actions .btn-teal svg { flex: none; }
+      .profile-photo-actions .profile-photo-remove { background: var(--red-bg); color: var(--red); }
+      .profile-photo-actions .profile-photo-remove:hover { background: #f2d5cb; }
+      .profile-photo-actions button[hidden] { display: none; }
+      .profile-card .profile-photo-note { margin-top: 11px; max-width: 58ch; }
+      .profile-card .profile-photo-status {
+        margin-top: 7px; color: var(--teal); font-weight: 700;
+      }
+      .profile-card .profile-photo-status:empty { display: none; }
       .menu-item {
         display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
         background: none; border: 0; border-bottom: 1px dotted #e0d4b8;
@@ -1437,7 +1523,7 @@
       .pomo-meta { margin-top: 20px; padding-top: 16px; border-top: 1px dotted rgba(246,231,189,.3); }
 
       @media (prefers-reduced-motion: reduce) {
-        .progress-fill, .toast, .cap-bar-row .fill, .pomo-ring .ring-fill, .pomo, .study-tab, .btn-gold, .btn-teal, .btn-ghost { transition: none; }
+        .progress-fill, .progress-knob, .toast, .cap-bar-row .fill, .pomo-ring .ring-fill, .pomo, .study-tab, .btn-gold, .btn-teal, .btn-ghost { transition: none; }
         .btn-gold:active, .btn-teal:active, .btn-ghost:active,
         .home-habit { transition: none; }
       }
@@ -1458,7 +1544,7 @@
       <div class="topbar-right">
         <button class="refresh-btn" id="refresh-btn" type="button" aria-label="Refresh — muat ulang aplikasi" title="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span class="refresh-label">Refresh</span></button>
         <button class="bell" type="button" data-goto="jadwal" aria-label="Lihat jadwal dan pengumuman"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
-        <button class="profile-mini" type="button" data-goto="profil" aria-label="Profil Gilang Ramadan">GR</button>
+        <button class="profile-mini" type="button" data-goto="profil" data-profile-avatar aria-label="Profil Gilang Ramadan"><span class="avatar-initials" aria-hidden="true">GR</span></button>
       </div>
     </header>
     <div class="pull-refresh" id="pull-refresh" aria-hidden="true">
@@ -1468,7 +1554,7 @@
 
     <aside class="sidebar" aria-label="Navigasi aplikasi">
       <div class="member-mini">
-        <div class="avatar">GR</div>
+        <div class="avatar" data-profile-avatar aria-hidden="true"><span class="avatar-initials">GR</span></div>
         <div><b>Gilang Ramadan</b><small>Anggota KALAM</small></div>
       </div>
       <p class="nav-caption">RUANG PRIBADI</p>
@@ -1680,20 +1766,27 @@
 
               <div class="overview-grid" aria-label="Ringkasan hari ini">
                 <section class="today-strip" aria-label="Konsistensi dan progres habits">
-                  <div class="today-cols">
-                    <div class="streak-part">
-                      <p class="today-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="2.4"/></svg>Konsistensi</p>
-                      <p class="today-number"><span id="home-streak-count">12</span> <small>hari</small></p>
-                      <p class="today-micro" id="home-streak-label">Tanpa putus. Hari ini ikut terhitung.</p>
-                    </div>
-                    <div class="progress-part">
-                      <p class="today-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>Progres hari ini</p>
-                      <p class="today-number"><span id="home-count">4</span> <small>dari <span id="home-total">7</span> selesai</small></p>
-                      <div class="progress-track"><div class="progress-fill" id="home-progress" style="width:57%"></div></div>
-                      <p class="today-micro" id="home-progress-label">3 lagi. Santai aja.</p>
-                    </div>
+                  <div class="streak-arch">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="2.4"/></svg>
+                    <span class="streak-days" id="home-streak-count">12</span>
+                    <small>hari</small>
                   </div>
-                  <button class="today-link" type="button" data-goto="habits">Centang habits &amp; submit progres <span aria-hidden="true">→</span></button>
+                  <div class="streak-copy">
+                    <p class="today-label">Konsistensi</p>
+                    <p class="today-sentence" id="home-streak-label">Masyaallah, kebiasaan baikmu terjaga berturut-turut sampai hari ini.</p>
+                  </div>
+                  <div class="progress-part">
+                    <div class="progress-head">
+                      <p class="today-label">Progres hari ini</p>
+                      <p class="progress-count"><span id="home-count">4</span> dari <span id="home-total">7</span> selesai</p>
+                    </div>
+                    <div class="progress-track" id="home-progress-track" role="progressbar" aria-label="Kebiasaan yang sudah selesai hari ini" aria-valuemin="0" aria-valuemax="7" aria-valuenow="4">
+                      <div class="progress-fill" id="home-progress" style="width:57%"></div>
+                      <span class="progress-knob" id="home-progress-knob" style="left:57%" aria-hidden="true"></span>
+                    </div>
+                    <p class="today-sentence" id="home-progress-label">Masih ada 3 kebiasaan lagi yang bisa kamu kerjakan pelan-pelan sesuai ritmemu.</p>
+                    <button class="today-link" type="button" data-goto="habits">Yuk, lihat kebiasaan hari ini <span aria-hidden="true">→</span></button>
+                  </div>
                 </section>
 
                 <button class="mood-row" type="button" data-goto="perasaan">
@@ -2358,7 +2451,7 @@
             <section class="screen" id="scr-lainnya" aria-label="Menu lainnya">
               <div class="page-head"><h2>Lainnya</h2></div>
               <div class="card profile-card" style="margin-top:12px">
-                <div class="avatar">GR</div>
+                <div class="avatar" data-profile-avatar aria-hidden="true"><span class="avatar-initials">GR</span></div>
                 <div>
                   <h3>Gilang Ramadan</h3>
                   <p>gilangramadan09@upi.edu<br />Anggota aktif · sejak 2024</p>
@@ -2423,11 +2516,25 @@
                 <button class="link-btn" type="button" data-goto="lainnya" style="padding-left:0">← Kembali</button>
                 <h2 style="margin-top:6px">Profil Saya</h2>
               </div>
-              <div class="card profile-card" style="margin-top:12px">
-                <div class="avatar">GR</div>
-                <div>
-                  <h3>Gilang Ramadan</h3>
-                  <p>Ketua Umum · Periode 2026</p>
+              <div class="card profile-card profile-identity-card" style="margin-top:12px">
+                <div class="profile-identity">
+                  <div class="avatar" data-profile-avatar data-profile-avatar-main><span class="avatar-initials" aria-hidden="true">GR</span></div>
+                  <div>
+                    <h3>Gilang Ramadan</h3>
+                    <p>Ketua Umum · Periode 2026</p>
+                  </div>
+                </div>
+                <div class="profile-photo-tools">
+                  <input class="profile-photo-input" id="profile-photo-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true" />
+                  <div class="profile-photo-actions">
+                    <button class="btn-teal" type="button" id="profile-photo-choose">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                      <span id="profile-photo-choose-label">Tambah foto profil</span>
+                    </button>
+                    <button class="btn-ghost profile-photo-remove" type="button" id="profile-photo-remove" hidden>Hapus foto</button>
+                  </div>
+                  <p class="profile-photo-note">Selama masih prototipe, foto yang kamu pilih hanya tampil di sesi ini dan belum tersimpan di akunmu, jadi foto akan hilang kalau aplikasi dimuat ulang.</p>
+                  <p class="profile-photo-status" id="profile-photo-status" role="status" aria-live="polite"></p>
                 </div>
               </div>
               <div class="card" style="margin-top:14px">
@@ -2746,6 +2853,94 @@
           toast('Di versi asli, ini membuka website-kalam.vercel.app');
         });
 
+        /* ---------- Foto profil selama sesi ini ----------
+           Prototipe ini belum punya akun atau tempat penyimpanan, jadi
+           foto dari perangkat hanya dipegang di memori halaman. Semua
+           avatar Gilang ikut berubah, dan foto hilang saat dimuat ulang. */
+        var inputFotoProfil = document.getElementById('profile-photo-input');
+        var tombolPilihFotoProfil = document.getElementById('profile-photo-choose');
+        var labelPilihFotoProfil = document.getElementById('profile-photo-choose-label');
+        var tombolHapusFotoProfil = document.getElementById('profile-photo-remove');
+        var statusFotoProfil = document.getElementById('profile-photo-status');
+        var urlFotoProfil = null;
+        var nomorPilihanFotoProfil = 0;
+
+        function tampilkanFotoProfil(url) {
+          document.querySelectorAll('[data-profile-avatar]').forEach(function (avatar) {
+            var fotoLama = avatar.querySelector('.avatar-photo');
+            if (fotoLama) fotoLama.remove();
+            avatar.classList.toggle('has-profile-photo', !!url);
+            if (!url) return;
+            var foto = document.createElement('img');
+            foto.className = 'avatar-photo';
+            foto.src = url;
+            foto.alt = avatar.hasAttribute('data-profile-avatar-main')
+              ? 'Foto profil Gilang Ramadan'
+              : '';
+            avatar.appendChild(foto);
+          });
+          labelPilihFotoProfil.textContent = url ? 'Ganti foto profil' : 'Tambah foto profil';
+          tombolHapusFotoProfil.hidden = !url;
+        }
+
+        function fotoProfilTidakBisaDipakai() {
+          statusFotoProfil.textContent = 'Foto itu belum bisa dibuka di sini, coba pilih gambar lain ya.';
+          toast('Foto belum bisa dibuka, coba gambar lain');
+        }
+
+        tombolPilihFotoProfil.addEventListener('click', function () {
+          inputFotoProfil.click();
+        });
+        inputFotoProfil.addEventListener('change', function () {
+          var berkas = inputFotoProfil.files && inputFotoProfil.files[0];
+          inputFotoProfil.value = '';
+          if (!berkas) return;
+          if (berkas.type && berkas.type.indexOf('image/') !== 0) {
+            fotoProfilTidakBisaDipakai();
+            return;
+          }
+
+          var pilihan = ++nomorPilihanFotoProfil;
+          var urlBaru;
+          try {
+            urlBaru = URL.createObjectURL(berkas);
+          } catch (e) {
+            fotoProfilTidakBisaDipakai();
+            return;
+          }
+          statusFotoProfil.textContent = 'Menyiapkan fotomu…';
+
+          /* Foto diuji dulu supaya gambar yang tidak terbaca tidak
+             menggantikan inisial atau foto yang sedang tampil. */
+          var ujiFoto = new Image();
+          ujiFoto.onload = function () {
+            if (pilihan !== nomorPilihanFotoProfil) {
+              URL.revokeObjectURL(urlBaru);
+              return;
+            }
+            var urlLama = urlFotoProfil;
+            urlFotoProfil = urlBaru;
+            tampilkanFotoProfil(urlFotoProfil);
+            if (urlLama) URL.revokeObjectURL(urlLama);
+            statusFotoProfil.textContent = 'Foto profilmu sudah tampil untuk sesi ini.';
+            toast('Foto profil sudah dipasang untuk sesi ini');
+          };
+          ujiFoto.onerror = function () {
+            URL.revokeObjectURL(urlBaru);
+            if (pilihan === nomorPilihanFotoProfil) fotoProfilTidakBisaDipakai();
+          };
+          ujiFoto.src = urlBaru;
+        });
+        tombolHapusFotoProfil.addEventListener('click', function () {
+          nomorPilihanFotoProfil++;
+          var urlLama = urlFotoProfil;
+          urlFotoProfil = null;
+          tampilkanFotoProfil(null);
+          if (urlLama) URL.revokeObjectURL(urlLama);
+          statusFotoProfil.textContent = 'Foto sudah dihapus dan avatar kembali memakai inisial GR.';
+          toast('Foto profil dihapus dari sesi ini');
+        });
+
         /* ---------- Tanggal berjalan mengikuti jam perangkat ----------
            Hari ini dihitung dari jam perangkat saat halaman dibuka, bukan
            tanggal contoh yang ditulis tetap. Jadwal pekanan dihitung dari
@@ -2847,19 +3042,23 @@
           document.getElementById('habit-progress').style.width = pct + '%';
           document.getElementById('habit-progress-label').textContent = done + ' dari ' + total;
           document.getElementById('home-progress').style.width = pct + '%';
+          document.getElementById('home-progress-knob').style.left = pct + '%';
+          var bilahBeranda = document.getElementById('home-progress-track');
+          bilahBeranda.setAttribute('aria-valuemax', total);
+          bilahBeranda.setAttribute('aria-valuenow', done);
           document.getElementById('home-count').textContent = done;
           document.getElementById('home-total').textContent = total;
           document.getElementById('home-progress-label').textContent = done === total
-            ? 'Masyaallah, tuntas hari ini.'
+            ? 'Masyaallah, semua kebiasaan hari ini sudah kamu selesaikan, sekarang waktunya istirahat dengan tenang.'
             : done === 0
-              ? 'Belum mulai. Satu dulu aja.'
-              : (total - done) + ' lagi. Santai aja.';
+              ? 'Belum ada yang selesai hari ini, tapi kamu bisa memulainya dari satu kebiasaan yang paling ringan.'
+              : 'Masih ada ' + (total - done) + ' kebiasaan lagi yang bisa kamu kerjakan pelan-pelan sesuai ritmemu.';
           var streak = STREAK_SAMPAI_KEMARIN + (done > 0 ? 1 : 0);
           document.getElementById('home-streak-count').textContent = streak;
           document.getElementById('profile-streak').textContent = streak + ' hari';
           document.getElementById('home-streak-label').textContent = done > 0
-            ? 'Tanpa putus. Hari ini ikut terhitung.'
-            : 'Sampai kemarin. Satu centang, lanjut lagi.';
+            ? 'Masyaallah, kebiasaan baikmu terjaga berturut-turut sampai hari ini.'
+            : 'Kebiasaan baikmu terjaga sampai kemarin, dan hari ini masih bisa kamu lanjutkan.';
           var catatanHabits = document.getElementById('habit-warm-note');
           catatanHabits.textContent = done === total
             ? 'Masyaallah, tuntas hari ini. Istirahat yang cukup ya.'
