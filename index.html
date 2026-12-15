@@ -771,17 +771,85 @@
       .presensi-item p { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
 
       /* ---------- Perasaan ---------- */
-      .mood-row { display: flex; gap: 7px; }
-      .mood {
-        flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 21px;
-        padding: 14px 2px 11px; display: flex; flex-direction: column; align-items: center; gap: 8px;
-        font-size: 10.5px; font-weight: 650; color: var(--muted); min-height: 86px; justify-content: center; line-height: 1.28;
-        box-shadow: var(--shadow); position: relative;
+      /* Ruang refleksi yang tenang, seperti menulis di satu lembar
+         jurnal: pertanyaan-pertanyaannya mengalir di permukaan krem
+         yang sama dan hanya dipisah garis rambut, tanpa kartu-kartu
+         kecil yang berjejer kaku. Lima wajahnya duduk di sepanjang
+         satu jalan bertitik yang lembut, chips-nya tanpa border, dan
+         kolom kalimatnya bergaris halus seperti kertas catatan. */
+      #scr-perasaan { width: min(100% - 32px, 660px); }
+      #scr-perasaan .page-head { padding: 26px 2px 0; }
+      #scr-perasaan .feel-date {
+        font-size: 12.5px; font-weight: 780; color: var(--gold-dark);
+        line-height: 1.5; margin: 0; max-width: none;
       }
-      .mood svg { color: #7d8e91; }
-      .mood.sel { border-color: var(--teal); background: #fff3d2; color: var(--teal-dark); font-weight: 800; }
-      .mood.sel::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
-      .mood.sel svg { color: var(--teal); }
+      #scr-perasaan .page-head h2 {
+        font-size: clamp(26px, 6.4vw, 31px); font-weight: 850;
+        line-height: 1.22; margin-top: 5px; max-width: 15ch;
+      }
+      #scr-perasaan .page-head h2::after { display: none; }
+      #scr-perasaan .feel-intro {
+        font-size: 13.5px; color: var(--muted); line-height: 1.7;
+        margin-top: 9px; max-width: 46ch;
+      }
+      .feel-sheet {
+        margin-top: 20px; background: #fffdf8;
+        border: 1px solid rgba(217, 205, 176, .55); border-radius: 30px;
+        box-shadow: 0 8px 24px rgba(25, 67, 80, .04);
+        padding: 4px 20px 6px; box-sizing: border-box;
+      }
+      .feel-part { padding: 22px 0 24px; }
+      .feel-part + .feel-part { border-top: 1px solid rgba(217, 205, 176, .6); }
+      .feel-q {
+        display: block; font-family: var(--font-display); font-size: 16.5px;
+        font-weight: 820; line-height: 1.42; letter-spacing: -.01em; color: var(--ink);
+      }
+      .feel-hint { font-size: 12.5px; color: var(--muted); line-height: 1.65; margin-top: 4px; }
+
+      /* Lima wajah di sepanjang jalan bertitik — bukan lima kotak.
+         Warna lingkarannya berjalan pelan dari tanah liat yang hangat
+         ke emas, dan yang dipilih menjadi teal berlingkar emas. */
+      .mood-choices {
+        position: relative; display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-top: 20px;
+      }
+      .mood-choices::before {
+        content: ""; position: absolute; left: 10%; right: 10%; top: 26px;
+        border-top: 2px dotted #d9cdb0;
+      }
+      #scr-perasaan .mood {
+        position: relative; min-width: 0; background: none; border: 0;
+        border-radius: 18px; box-shadow: none;
+        display: flex; flex-direction: column; align-items: center; gap: 10px;
+        padding: 0 1px 14px; min-height: 104px; box-sizing: border-box;
+        font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.35;
+        text-align: center;
+      }
+      .mood-face {
+        width: 52px; height: 52px; flex: none; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--teal-pale); color: var(--teal);
+        box-shadow: 0 0 0 4px #fffdf8;
+        transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+      }
+      #scr-perasaan .mood:nth-child(1) .mood-face { background: #f4e1d8; color: #9a5f47; }
+      #scr-perasaan .mood:nth-child(2) .mood-face { background: #f6ead0; color: var(--gold-dark); }
+      #scr-perasaan .mood:nth-child(3) .mood-face { background: #e7efed; color: var(--teal); }
+      #scr-perasaan .mood:nth-child(4) .mood-face { background: var(--green-bg); color: var(--green); }
+      #scr-perasaan .mood:nth-child(5) .mood-face { background: var(--gold-soft); color: var(--gold-dark); }
+      #scr-perasaan .mood:hover .mood-face { box-shadow: 0 0 0 4px #fffdf8, 0 0 0 6px #d9cdb0; }
+      #scr-perasaan .mood.sel { color: var(--teal-dark); font-weight: 850; }
+      #scr-perasaan .mood.sel .mood-face {
+        background: var(--teal); color: #f6e7bd;
+        box-shadow: 0 0 0 4px #fffdf8, 0 0 0 6.5px var(--gold);
+      }
+      #scr-perasaan .mood.sel::after {
+        content: ""; position: absolute; left: 50%; bottom: 1px;
+        width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+        transform: translateX(-50%);
+      }
+
       .chips { display: flex; flex-wrap: wrap; gap: 9px; }
       .fchip, .cap-chip {
         border: 1px solid #e0d4b8; background: var(--card); border-radius: 999px;
@@ -789,26 +857,75 @@
       }
       .fchip.sel, .cap-chip.sel { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 750; }
       .fchip.sel::before, .cap-chip.sel::before { content: "✓ "; font-weight: 800; }
-      .journal {
-        width: 100%; box-sizing: border-box; border: 1px solid #ddd2b6; border-radius: 21px;
-        padding: 16px; font-size: 14.5px; line-height: 1.7; resize: none; outline: none;
-        background: var(--card); color: var(--ink);
+      /* Chips emosi: pil lembut tanpa garis tepi, bergantian krem dan
+         teal pucat supaya terasa luwes, bukan barisan tombol seragam */
+      #scr-perasaan .chips { gap: 8px; margin-top: 16px; }
+      #scr-perasaan .fchip {
+        border: 0; background: #f3eee0; padding: 10px 17px;
+        font-size: 13.5px; font-weight: 700; color: #4c5a5e; min-height: 45px;
       }
-      .journal:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(25,67,80,.1); }
-      .feel-save { width: 100%; margin-top: 17px; }
+      #scr-perasaan .fchip:nth-child(even) { background: #eaf0ed; }
+      #scr-perasaan .fchip:hover { background: #ece2c8; }
+      #scr-perasaan .fchip.sel { background: var(--teal); color: #fff; font-weight: 800; }
+
+      /* Satu kalimat, di kertas bergaris halus */
+      .journal {
+        width: 100%; box-sizing: border-box; border: 0; border-radius: 20px;
+        margin-top: 14px; padding: 14px 18px;
+        font-size: 14.5px; line-height: 28px; resize: none; outline: none;
+        background-color: #faf6ea; color: var(--ink);
+        background-image: repeating-linear-gradient(180deg,
+          transparent 0, transparent 27px,
+          rgba(217, 205, 176, .75) 27px, rgba(217, 205, 176, .75) 28px);
+        background-position: 0 14px; background-attachment: local;
+      }
+      .journal::placeholder { color: #94876c; }
+      .journal:focus { box-shadow: inset 0 0 0 2px rgba(25, 67, 80, .32); }
+      .feel-save {
+        width: 100%; margin-top: 18px; min-height: 57px;
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        font-family: var(--font-display); font-size: 15.5px; font-weight: 820;
+        box-shadow: 0 8px 20px rgba(151, 112, 20, .15);
+      }
       .feel-saved {
-        display: none; margin-top: 15px; background: var(--green-bg);
-        border-radius: 22px; padding: 17px 18px;
+        display: none; margin-top: 16px; background: var(--green-bg);
+        border-radius: 24px; padding: 19px 21px;
       }
       .feel-saved.show { display: block; }
-      .feel-saved h3 { font-size: 14.5px; font-weight: 800; color: #24513c; line-height: 1.45; }
-      .feel-saved p { font-size: 13px; color: #3d5c4d; line-height: 1.7; margin-top: 5px; }
-      .week-chart { display: flex; align-items: flex-end; gap: 10px; height: 104px; padding: 0 2px; }
-      .wc { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; height: 100%; justify-content: flex-end; }
-      .wc .bar { width: 100%; max-width: 27px; border-radius: 999px 999px 7px 7px; background: var(--teal); }
+      .feel-saved h3 { font-family: var(--font-display); font-size: 15.5px; font-weight: 820; color: #24513c; line-height: 1.45; }
+      .feel-saved p { font-size: 13.5px; color: #3d5c4d; line-height: 1.72; margin-top: 6px; }
+
+      /* Seminggu terakhir mengalir di latar, tanpa kartu pembungkus */
+      .feel-week { margin-top: 40px; padding: 0 2px; }
+      .week-chart {
+        position: relative; display: flex; align-items: flex-end; gap: 10px;
+        height: 122px; padding: 0 2px; margin-top: 18px;
+      }
+      .week-chart::before {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 25px;
+        border-top: 1px solid rgba(217, 205, 176, .8);
+      }
+      .wc { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; height: 100%; justify-content: flex-end; }
+      .wc .bar { width: 100%; max-width: 24px; border-radius: 999px 999px 6px 6px; background: var(--teal); }
       .wc .bar.low { background: #c9856d; }
       .wc .bar.mid { background: var(--gold); }
-      .wc .wl { font-size: 11px; font-weight: 650; color: var(--muted); }
+      .wc .wl { font-size: 11.5px; font-weight: 650; color: var(--muted); line-height: 16px; }
+      .wc:last-child .wl { color: var(--teal); font-weight: 850; }
+      .feel-week-note { font-size: 13px; color: var(--muted); line-height: 1.72; margin-top: 15px; max-width: 52ch; }
+      @media (max-width: 370px) {
+        .feel-sheet { padding: 2px 16px 4px; }
+        .mood-face { width: 48px; height: 48px; }
+        .mood-choices::before { top: 24px; }
+        #scr-perasaan .mood { min-height: 100px; font-size: 11px; }
+      }
+      @media (min-width: 700px) {
+        .feel-sheet { padding: 8px 32px 10px; border-radius: 34px; }
+        .feel-part { padding: 26px 0 28px; }
+        .mood-face { width: 62px; height: 62px; }
+        .mood-choices::before { top: 31px; }
+        #scr-perasaan .mood { min-height: 118px; font-size: 12.5px; gap: 12px; }
+        .week-chart { height: 134px; }
+      }
 
       /* ---------- Perpustakaan ---------- */
       .search-wrap {
@@ -1359,10 +1476,6 @@
       .announce:nth-child(3) { background: #fdf6e3; }
       .sched:nth-child(even) .date-box, .presensi-item:nth-child(even) .date-box { background: var(--teal-soft); }
       .sched:nth-child(even) .date-box .m, .presensi-item:nth-child(even) .date-box .m { color: var(--teal); }
-      .mood:nth-child(2) { background: #fdf6e3; }
-      .mood:nth-child(3) { background: #eef4f1; }
-      .mood:nth-child(4) { background: #f3e9dc; }
-      .mood.sel { background: #fff3d2; }
       .cap-nav button:nth-child(2) { background: #fdf6e3; }
       .cap-nav button:nth-child(3) { background: #eef4f1; }
       .cap-nav button:nth-child(4) { background: #f3e9dc; }
@@ -1371,57 +1484,69 @@
       .profile-card { background: #fffdf6; }
       .page-row:nth-child(even) .page-no { background: var(--gold-soft); color: var(--gold-dark); }
 
-      /* ---------- Belajar: pembuka teal ringkas, tanpa foto ----------
-         Cukup satu kartu sapaan kecil bergaya Beranda supaya lima
-         kartu strategi langsung jadi fokus halaman. */
-      .study-hero {
-        background: var(--teal); color: #fff;
-        border-radius: 30px 30px 30px 14px;
-        padding: 23px 22px 18px; margin-top: 18px;
-        display: grid; grid-template-columns: minmax(0, 1fr) auto;
-        column-gap: 16px; align-items: center;
-        box-shadow: 0 16px 36px rgba(16, 46, 56, .13);
+      /* ---------- Belajar: sapaan terbuka, lima cara yang seimbang ----------
+         Tidak ada lagi kartu teal besar di atas dan panel berbingkai di
+         bawahnya. Judul dan gambar bukunya mengalir di latar krem,
+         kelima strategi menjadi kartu yang sama besar dan sama
+         proporsinya — yang kelima duduk di tengah dengan lebar yang
+         persis sama — lalu alat strateginya terbuka di bawah garis
+         rambut, bukan kotak di dalam kotak. Permukaan yang tertutup
+         hanya yang memang alatnya: lingkaran Pomodoro, kartu ingatan,
+         dan lembar jadwal pengulangan. */
+      .study-hero { padding: 26px 2px 0; }
+      .study-hero-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 18px;
       }
       .study-hero h2 {
         font-family: var(--font-display);
-        font-size: 26px; font-weight: 850; line-height: 1.16; letter-spacing: -.025em;
+        font-size: clamp(27px, 6.6vw, 33px); font-weight: 850;
+        line-height: 1.18; letter-spacing: -.025em; max-width: 13ch;
       }
-      .study-hero h2 em { font-style: normal; color: #e3bf62; }
-      .study-hero-desc { font-size: 13.5px; color: #d0dddd; line-height: 1.68; margin-top: 8px; max-width: 440px; }
-      .study-hero-art { width: 92px; height: auto; display: block; }
+      .study-hero h2 em { font-style: normal; color: #a17b27; }
+      .study-hero-art { width: 98px; height: auto; display: block; flex: none; }
+      .study-hero-desc {
+        font-size: 14px; color: #54666d; line-height: 1.72;
+        margin-top: 12px; max-width: 58ch;
+      }
       .study-intro {
-        grid-column: 1 / -1;
-        margin: 16px 0 0; padding: 12px 0 0;
-        border-top: 1px dotted rgba(246, 231, 189, .35);
-        background: none; border-radius: 0;
-        font-size: 12px; color: #b9cfcb; line-height: 1.65; max-width: none;
+        display: flex; gap: 9px; align-items: flex-start;
+        font-size: 12.5px; color: var(--muted); line-height: 1.68;
+        margin: 12px 0 0; max-width: 62ch;
+      }
+      .study-intro::before {
+        content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%;
+        background: var(--gold); margin-top: 7px;
       }
       @media (min-width: 760px) {
-        .study-hero { padding: 30px 34px 22px; margin-top: 26px; column-gap: 34px; border-radius: 34px 34px 34px 16px; }
-        .study-hero h2 { font-size: 32px; }
-        .study-hero-desc { font-size: 14.5px; margin-top: 10px; }
-        .study-hero-art { width: 148px; }
-        .study-intro { margin-top: 20px; padding-top: 14px; font-size: 12.5px; }
+        .study-hero { padding-top: 34px; }
+        .study-hero h2 { max-width: none; }
+        .study-hero-art { width: 136px; }
+        .study-hero-desc { font-size: 14.5px; margin-top: 14px; }
       }
       @media (max-width: 370px) {
-        .study-hero { padding: 21px 19px 16px; column-gap: 12px; }
-        .study-hero h2 { font-size: 23.5px; }
-        .study-hero-art { width: 76px; }
+        .study-hero-art { width: 82px; }
       }
 
-      /* Pemilih strategi: kartu ikon berirama, mudah dipindai */
-      .study-tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 18px; }
-      .study-tab {
-        display: flex; align-items: center; gap: 11px; text-align: left;
-        border: 1px solid rgba(217, 205, 176, .85); background: #ffffff;
-        border-radius: 24px 24px 24px 10px; padding: 13px 14px;
-        min-height: 76px; box-sizing: border-box; box-shadow: 0 8px 20px rgba(25,67,80,.05);
-        position: relative; font-size: inherit; min-width: 0; width: 100%;
+      /* Kelima strategi sama besar: permukaan, sudut, dan tinggi yang
+         sama, ikonnya saja yang bergantian warna lembut. Teksnya
+         menempel di bawah supaya barisannya rapi meski judulnya
+         berbeda panjang. */
+      .study-tabs {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 1fr; gap: 11px; margin-top: 26px;
       }
-      .study-tab:nth-child(2) { background: #fdf6e3; border-radius: 24px 24px 10px 24px; }
-      .study-tab:nth-child(3) { background: #eef4f1; }
-      .study-tab:nth-child(4) { background: #f6efe2; border-radius: 24px 24px 10px 24px; }
-      .study-tab:nth-child(5) { background: #eaf0ee; grid-column: 1 / -1; }
+      .study-tab {
+        position: relative; display: flex; flex-direction: column;
+        align-items: flex-start; gap: 12px; text-align: left;
+        width: 100%; height: 100%; min-height: 146px; min-width: 0;
+        box-sizing: border-box; padding: 17px 16px 16px;
+        background: #fffdf8; border: 1px solid rgba(217, 205, 176, .7);
+        border-radius: 26px; box-shadow: 0 8px 20px rgba(25, 67, 80, .04);
+        font-size: inherit; color: var(--ink);
+      }
+      .study-tab:nth-child(5) {
+        grid-column: 1 / -1; width: calc((100% - 11px) / 2); justify-self: center;
+      }
       .study-tab .st-ic {
         width: 44px; height: 44px; flex: none; border-radius: 50%;
         background: var(--teal-soft); color: var(--teal);
@@ -1429,73 +1554,132 @@
       }
       .study-tab:nth-child(2) .st-ic { background: var(--gold-soft); color: var(--gold-dark); }
       .study-tab:nth-child(3) .st-ic { background: var(--green-bg); color: var(--green); }
-      .study-tab:nth-child(4) .st-ic { background: #ecdcc4; color: #7a5a1d; }
-      .study-tab:nth-child(5) .st-ic { background: #dbe7e4; color: var(--teal); }
-      .study-tab .st-t { flex: 1; min-width: 0; }
-      .study-tab .st-t strong { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
-      .study-tab .st-t small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; line-height: 1.4; }
+      .study-tab:nth-child(4) .st-ic { background: #f3e3d3; color: #8a5a33; }
+      .study-tab:nth-child(5) .st-ic { background: #e7efed; color: var(--teal); }
+      .study-tab .st-t { min-width: 0; margin-top: auto; }
+      .study-tab .st-t strong {
+        display: block; font-family: var(--font-display); font-size: 15.5px;
+        font-weight: 820; line-height: 1.3; letter-spacing: -.01em;
+      }
+      .study-tab .st-t small {
+        display: block; font-size: 12px; color: var(--muted); font-weight: 600;
+        margin-top: 3px; line-height: 1.45;
+      }
       .study-tab .n {
-        width: 23px; height: 23px; font-size: 11px; align-self: flex-start;
-        background: rgba(25,67,80,.09); color: var(--muted);
+        position: absolute; top: 15px; right: 17px;
+        width: auto; height: auto; background: none; border-radius: 0;
+        font-family: var(--font-display); font-size: 13px; font-weight: 850;
+        color: #9a7a32; line-height: 1;
       }
       .study-tab:hover { border-color: var(--line-strong); }
-      .study-tab.sel { background: var(--teal); border-color: var(--teal); color: #fff; box-shadow: 0 14px 28px rgba(16,46,56,.18); }
+      .study-tab.sel {
+        background: var(--teal); border-color: var(--teal); color: #fff;
+        box-shadow: 0 14px 28px rgba(16, 46, 56, .16);
+      }
       .study-tab.sel .st-ic { background: var(--gold); color: #2b2105; }
       .study-tab.sel .st-t small { color: #c9d9d5; }
-      .study-tab.sel .n { background: rgba(255,255,255,.18); color: #f2d58a; }
-      @media (max-width: 759px) {
-        .study-tab { flex-direction: column; align-items: flex-start; gap: 10px; padding: 15px 14px 13px; min-height: 134px; }
-        .study-tab .st-ic { width: 42px; height: 42px; }
-        .study-tab .n { position: absolute; top: 12px; right: 12px; }
-        .study-tab:nth-child(5) { flex-direction: row; align-items: center; min-height: 78px; }
-        .study-tab:nth-child(5) .n { position: static; }
+      .study-tab.sel .n { color: #e3bf62; }
+      @media (min-width: 600px) and (max-width: 819px) {
+        /* Di lebar menengah kartunya rebah jadi baris yang lega,
+           tetap berlima sama besar */
+        .study-tab { flex-direction: row; align-items: center; gap: 14px; min-height: 100px; padding: 18px 20px; }
+        .study-tab .st-t { margin-top: 0; padding-right: 16px; }
       }
-      @media (min-width: 760px) {
-        .study-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; }
-        .study-tab { flex-direction: column; align-items: flex-start; gap: 12px; min-height: 148px; padding: 16px 15px 14px; }
-        .study-tab:nth-child(5) { grid-column: auto; }
-        .study-tab .n { position: absolute; top: 13px; right: 13px; }
-        .study-tab .st-t strong { font-size: 15.5px; }
+      @media (min-width: 820px) {
+        .study-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .study-tab { min-height: 160px; padding: 18px 16px 17px; }
+        .study-tab:nth-child(5) { grid-column: auto; width: 100%; }
       }
 
-      /* Panel strategi: kepala berikon, langkah di pita lembut */
-      .study-panel { margin-top: 18px; }
-      .study-panel > .card { border-radius: 34px 34px 34px 16px; padding: 26px 22px 24px; }
+      /* Panel strategi terbuka di bawah garis rambut */
+      .study-panel {
+        margin-top: 36px; padding-top: 30px;
+        border-top: 1px solid rgba(217, 205, 176, .8);
+      }
+      .study-panel > .card {
+        background: none; border: 0; border-radius: 0;
+        box-shadow: none; padding: 0;
+      }
       .study-head { display: flex; align-items: center; gap: 15px; }
       .study-badge {
-        width: 56px; height: 56px; flex: none; border-radius: 50% 50% 50% 18px;
-        background: var(--teal); color: #f2d58a;
+        width: 52px; height: 52px; flex: none; border-radius: 50%;
+        background: var(--gold-soft); color: var(--teal);
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 10px 22px rgba(16,46,56,.16);
       }
-      .study-badge svg { width: 25px; height: 25px; }
-      .study-count { font-size: 12px; font-weight: 750; color: #9b7a2e; line-height: 1.3; }
-      .study-panel h3.study-title { font-size: 25px; margin-top: 2px; }
-      .study-panel .study-desc { font-size: 14px; margin-top: 15px; }
+      .study-badge svg { width: 24px; height: 24px; }
+      .study-count { font-size: 12.5px; font-weight: 780; color: var(--gold-dark); line-height: 1.4; }
+      .study-panel h3.study-title { font-size: 24px; font-weight: 850; margin-top: 1px; }
+      .study-panel .study-desc {
+        font-size: 14px; color: #54666d; line-height: 1.75;
+        margin-top: 15px; max-width: 62ch;
+      }
       .study-steps {
-        margin-top: 18px; background: var(--teal-pale); border-radius: 24px;
-        padding: 18px 18px 16px; gap: 12px;
+        margin-top: 20px; background: none; border-radius: 0;
+        padding: 0; gap: 13px;
       }
-      .study-steps li { font-size: 13.5px; }
-      .study-steps li::before { width: 25px; height: 25px; background: #fff; color: var(--teal); box-shadow: 0 3px 8px rgba(25,67,80,.1); }
+      .study-steps li { font-size: 13.5px; line-height: 1.68; color: #3c4c51; }
+      .study-steps li::before {
+        width: 26px; height: 26px; background: #fffdf8; color: var(--gold-dark);
+        border: 1px solid rgba(217, 205, 176, .85); box-shadow: none;
+        font-family: var(--font-display); font-size: 12px;
+      }
       @media (min-width: 760px) {
-        .study-panel > .card { padding: 32px 34px 30px; }
-        .study-steps { grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px 22px; }
-        .study-steps li { flex-direction: column; gap: 9px; }
+        .study-steps { grid-template-columns: repeat(3, 1fr); gap: 26px; }
+        .study-steps li { flex-direction: column; gap: 10px; }
       }
-      .study-tool { border-top: 0; margin-top: 24px; padding-top: 0; }
+      .study-tool { border-top: 0; margin-top: 28px; padding-top: 0; }
       .study-label { font-size: 14px; font-weight: 800; }
-      .study-input, .study-textarea { border-radius: 20px; background: #fffdf8; padding: 14px 17px; }
-      .study-empty { border: 1.5px dashed #aec4c1; background: #f4f8f6; border-radius: 22px; padding: 18px 20px; text-align: center; }
-      .recall-card { border-radius: 28px 28px 28px 12px; padding: 22px 20px; box-shadow: 0 10px 24px rgba(124,92,14,.07); }
-      .mind-branch { border-radius: 26px 26px 26px 11px; padding: 17px 18px; }
-      .mind-branch:nth-child(even) { border-radius: 26px 26px 11px 26px; }
-      .srs-item { border-radius: 24px; padding: 13px 16px; }
-      .study-feedback { border-radius: 24px; padding: 18px 20px; }
+      .study-input, .study-textarea {
+        border: 1px solid #e0d4b8; border-radius: 18px;
+        background: #fffdf8; padding: 14px 17px;
+      }
+      .study-empty {
+        border: 0; background: #eef2f0; border-radius: 22px;
+        padding: 18px 20px; text-align: left; line-height: 1.72;
+      }
+      /* Pil periksa Feynman selembut chips perasaan */
+      #scr-belajar .fchip {
+        border: 0; background: #f3eee0; padding: 10px 17px;
+        font-size: 13.5px; font-weight: 700; color: #4c5a5e; min-height: 45px;
+      }
+      #scr-belajar .fchip:nth-child(even) { background: #eaf0ed; }
+      #scr-belajar .fchip:hover { background: #ece2c8; }
+      #scr-belajar .fchip.sel { background: var(--teal); color: #fff; font-weight: 800; }
+
+      /* Kartu ingatan memang selembar kartu, jadi ia yang tetap berkartu */
+      .recall-card {
+        background: #fffdf8; border: 1px solid rgba(217, 205, 176, .8);
+        border-radius: 26px; padding: 22px 20px;
+        box-shadow: 0 10px 24px rgba(124, 92, 14, .06);
+      }
+      .recall-card .rc-meta { font-size: 12.5px; font-weight: 780; letter-spacing: 0; color: var(--gold-dark); }
+      .recall-answer { border-radius: 18px; }
+      .recall-answer strong { font-size: 12.5px; letter-spacing: 0; margin-bottom: 5px; }
+      .mind-branch {
+        background: #fffdf8; border: 1px solid rgba(217, 205, 176, .7);
+        border-radius: 24px; padding: 17px 18px;
+      }
+      .mind-branch:nth-child(even) { background: #eef2f0; border-color: transparent; border-radius: 24px; }
+      .study-feedback { border-radius: 22px; padding: 18px 20px; }
+
+      /* Jadwal pengulangan: satu lembar, barisnya dipisah garis rambut */
+      .srs-list {
+        gap: 0; margin-top: 18px; background: #fffdf8;
+        border: 1px solid rgba(217, 205, 176, .7); border-radius: 26px;
+        padding: 4px 16px;
+      }
+      .srs-item {
+        background: none; border: 0; border-radius: 0;
+        border-bottom: 1px solid rgba(217, 205, 176, .55);
+        padding: 15px 2px; min-height: 72px;
+      }
+      .srs-item:last-child { border-bottom: 0; }
+      .srs-item.done { background: none; border-color: rgba(217, 205, 176, .55); }
+      .srs-item.done .srs-when { background: var(--green-bg); color: var(--green); }
 
       /* Pomodoro: lingkaran fokus yang menenangkan */
       .pomo {
-        border-radius: 38px; padding: 30px 20px 26px;
+        border-radius: 34px; padding: 30px 20px 26px;
         background-color: var(--teal);
         background-image: radial-gradient(rgba(246, 231, 189, .09) 1px, transparent 1.3px);
         background-size: 22px 22px;
@@ -1957,28 +2141,28 @@
             <!-- ============ STRATEGI BELAJAR MANDIRI ============ -->
             <section class="screen" id="scr-belajar" aria-label="Strategi belajar mandiri">
               <div class="study-hero">
-                <div>
+                <div class="study-hero-top">
                   <h2>Strategi <em>Belajar</em> Mandiri</h2>
-                  <p class="study-hero-desc">Lima cara belajar yang bisa langsung kamu pakai di sini — untuk kuliah, kajian, atau bacaanmu sendiri.</p>
+                    <svg class="study-hero-art" viewBox="0 0 140 104" fill="none" aria-hidden="true">
+                    <path d="M70 38C70 29 70 21 70 13" stroke="#8fc1a0" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M70 21C60 21 53 15 52 5c10 0 17 6 18 16Z" fill="#8fc1a0"/>
+                    <path d="M70 15c1-9 8-14 18-13-1 9-8 14-18 13Z" fill="#a9d1b4"/>
+                    <path d="M14 34c18-9 41-9 56 2 15-11 38-11 56-2v54c-18-9-41-9-56 2-15-11-38-11-56-2V34Z" fill="#d4a93a"/>
+                    <path d="M21 36c16-7 35-6 49 4 14-10 33-11 49-4v45c-16-7-35-6-49 3-14-9-33-10-49-3V36Z" fill="#faf8f2"/>
+                    <path d="M70 40v44" stroke="#ddd1b4" stroke-width="2"/>
+                    <g stroke="#b7c8c4" stroke-width="3.5" stroke-linecap="round">
+                      <path d="M30 45c10-4 22-4 32 1"/>
+                      <path d="M30 56c10-4 22-4 32 1"/>
+                      <path d="M30 67c8-3 17-4 26-1"/>
+                      <path d="M78 46c7-3 14-5 21-4"/>
+                      <path d="M78 57c10-5 22-5 32-1"/>
+                      <path d="M78 68c8-4 17-5 26-2"/>
+                    </g>
+                    <path d="M103 31h9v27l-4.5-4.5L103 58V31Z" fill="#d4a93a"/>
+                  </svg>
                 </div>
-                <svg class="study-hero-art" viewBox="0 0 140 104" fill="none" aria-hidden="true">
-                  <path d="M70 38C70 29 70 21 70 13" stroke="#8fc1a0" stroke-width="3" stroke-linecap="round"/>
-                  <path d="M70 21C60 21 53 15 52 5c10 0 17 6 18 16Z" fill="#8fc1a0"/>
-                  <path d="M70 15c1-9 8-14 18-13-1 9-8 14-18 13Z" fill="#a9d1b4"/>
-                  <path d="M14 34c18-9 41-9 56 2 15-11 38-11 56-2v54c-18-9-41-9-56 2-15-11-38-11-56-2V34Z" fill="#d4a93a"/>
-                  <path d="M21 36c16-7 35-6 49 4 14-10 33-11 49-4v45c-16-7-35-6-49 3-14-9-33-10-49-3V36Z" fill="#faf8f2"/>
-                  <path d="M70 40v44" stroke="#ddd1b4" stroke-width="2"/>
-                  <g stroke="#b7c8c4" stroke-width="3.5" stroke-linecap="round">
-                    <path d="M30 45c10-4 22-4 32 1"/>
-                    <path d="M30 56c10-4 22-4 32 1"/>
-                    <path d="M30 67c8-3 17-4 26-1"/>
-                    <path d="M78 46c7-3 14-5 21-4"/>
-                    <path d="M78 57c10-5 22-5 32-1"/>
-                    <path d="M78 68c8-4 17-5 26-2"/>
-                  </g>
-                  <path d="M103 31h9v27l-4.5-4.5L103 58V31Z" fill="#d4a93a"/>
-                </svg>
-                <p class="study-intro">Isian di halaman ini hanya selama sesi ini. Kalau mau menyimpannya, pakai tombol salin atau unduh di tiap strategi.</p>
+                <p class="study-hero-desc">Ada lima cara yang bisa kamu coba untuk kuliah, kajian, atau bacaanmu sendiri, jadi pilih saja yang terasa paling cocok untukmu hari ini.</p>
+                <p class="study-intro">Isianmu hanya tinggal selama sesi ini, jadi kalau ada yang ingin kamu simpan, salin atau unduh dulu sebelum halamannya ditutup ya.</p>
               </div>
 
               <div class="study-tabs" role="group" aria-label="Pilih strategi belajar">
@@ -1993,11 +2177,11 @@
               <div class="study-panel show" data-study-panel="pomodoro">
                 <div class="card">
                   <div class="study-head"><span class="study-badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg></span><div><p class="study-count">Strategi 1 dari 5</p><h3 class="study-title">Teknik Pomodoro</h3></div></div>
-                  <p class="study-desc">Belajar dalam satu tarikan fokus, lalu benar-benar istirahat. Di sini skemanya <strong>50 menit fokus, 10 menit istirahat</strong> — cukup panjang untuk masuk ke materi, cukup pendek supaya kepala tidak jenuh.</p>
+                  <p class="study-desc">Kita belajar <strong>50 menit</strong> dengan fokus penuh, lalu istirahat <strong>10 menit</strong> supaya kepalamu sempat bernapas sebelum lanjut lagi.</p>
                   <ol class="study-steps">
-                    <li>Tulis satu hal yang mau kamu selesaikan di sesi ini.</li>
-                    <li>Tekan mulai, jauhkan HP, dan kerjakan hanya itu sampai waktunya habis.</li>
-                    <li>Saat istirahat, berdiri dan menjauh dari meja. Timer lanjut sendiri ke fase berikutnya.</li>
+                    <li>Tulis satu hal yang ingin kamu selesaikan dalam sesi ini.</li>
+                    <li>Tekan mulai, jauhkan HP sebentar, lalu kerjakan hal itu sampai waktunya selesai.</li>
+                    <li>Saat waktunya istirahat, berdirilah dan menjauh sebentar dari meja karena timer-nya akan lanjut sendiri.</li>
                   </ol>
                   <div class="study-tool">
                     <div class="study-field">
@@ -2019,8 +2203,8 @@
                         <button class="btn-ghost" type="button" id="pomo-reset">Atur ulang</button>
                       </div>
                       <div class="pomo-meta">
-                        <span>Sesi fokus selesai: <strong id="pomo-sessions">0</strong></span>
-                        <span>Skema: <strong>50 menit fokus · 10 menit istirahat</strong></span>
+                        <span>Sesi fokus yang sudah selesai: <strong id="pomo-sessions">0</strong></span>
+                        <span><strong>50 menit fokus</strong>, lalu <strong>10 menit istirahat</strong></span>
                       </div>
                     </div>
                   </div>
@@ -2031,11 +2215,11 @@
               <div class="study-panel" data-study-panel="recall">
                 <div class="card">
                   <div class="study-head"><span class="study-badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg></span><div><p class="study-count">Strategi 2 dari 5</p><h3 class="study-title">Active Recall</h3></div></div>
-                  <p class="study-desc">Mengulang dengan cara <strong>mengingat dulu, baru mengecek</strong>. Membaca ulang terasa lancar tapi cepat lupa; memaksa ingatan keluar dari kepala — sebelum melihat jawabannya — yang membuat materi menempel.</p>
+                  <p class="study-desc">Di sini kamu mencoba <strong>mengingat materinya dulu sebelum melihat jawabannya</strong>, karena usaha mengingat itulah yang membuat materinya lebih menempel.</p>
                   <ol class="study-steps">
-                    <li>Ubah materimu jadi pertanyaan, lalu tulis jawabannya dengan bahasamu sendiri.</li>
-                    <li>Saat latihan, tulis dulu yang kamu ingat tanpa mengintip.</li>
-                    <li>Buka jawabannya, bandingkan, lalu tandai jujur: ingat atau belum.</li>
+                    <li>Ubah materimu menjadi pertanyaan, lalu tulis jawabannya dengan bahasamu sendiri.</li>
+                    <li>Saat latihan, tuliskan dulu apa yang kamu ingat tanpa mengintip jawabannya.</li>
+                    <li>Setelah itu buka jawabannya dan tandai dengan jujur apakah kamu sudah ingat atau belum.</li>
                   </ol>
                   <div class="study-tool">
                     <div class="study-field">
@@ -2051,7 +2235,7 @@
                       <button class="btn-ghost" type="button" id="recall-clear">Kosongkan kartu</button>
                     </div>
                     <div id="recall-area">
-                      <p class="study-empty" id="recall-empty">Belum ada kartu. Tambahkan satu pertanyaan dari materi yang baru kamu pelajari, lalu latih ingatanmu di sini.</p>
+                      <p class="study-empty" id="recall-empty">Kartunya masih kosong, jadi kamu bisa mulai dari satu pertanyaan kecil dari materi yang baru kamu pelajari.</p>
                     </div>
                   </div>
                 </div>
@@ -2061,11 +2245,11 @@
               <div class="study-panel" data-study-panel="mindmap">
                 <div class="card">
                   <div class="study-head"><span class="study-badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m6.5 6.5 3 3M17.5 6.5l-3 3M6.5 17.5l3-3M17.5 17.5l-3-3"/></svg></span><div><p class="study-count">Strategi 3 dari 5</p><h3 class="study-title">Mind Map</h3></div></div>
-                  <p class="study-desc">Melihat satu bab sebagai peta, bukan daftar. Topik besar di tengah, gagasan utama jadi cabang, rinciannya menempel di cabang — jadi hubungan antaride kelihatan sekali pandang.</p>
+                  <p class="study-desc">Satu bab kita lihat sebagai peta supaya hubungan antaridenya kelihatan, dengan topik besar di tengah dan gagasan-gagasan utamanya bercabang dari sana.</p>
                   <ol class="study-steps">
-                    <li>Tulis topik tengahnya, satu frasa saja.</li>
-                    <li>Tambahkan cabang untuk tiap gagasan utama, pakai kata kunci.</li>
-                    <li>Isi tiap cabang dengan poin-poin kecilnya, lalu salin petanya kalau mau disimpan.</li>
+                    <li>Tulis topik tengahnya dalam satu frasa yang sederhana.</li>
+                    <li>Tambahkan cabang untuk setiap gagasan utama dengan kata kunci saja.</li>
+                    <li>Isi cabang-cabangnya dengan poin kecil, lalu simpan petanya kalau kamu membutuhkannya lagi.</li>
                   </ol>
                   <div class="study-tool">
                     <div class="study-field">
@@ -2082,7 +2266,7 @@
                     <div class="mind-center" id="mind-center">Topik tengah</div>
                     <div class="mind-stem" aria-hidden="true"></div>
                     <div class="mind-branches" id="mind-branches"></div>
-                    <p class="study-empty" id="mind-empty">Petanya masih kosong. Tambahkan cabang pertama dari topikmu di atas.</p>
+                    <p class="study-empty" id="mind-empty">Petanya masih kosong, kamu bisa mulai dengan menambahkan satu cabang dari topikmu.</p>
                     <div class="study-actions">
                       <button class="btn-ghost" type="button" id="mind-copy">Salin peta</button>
                       <button class="btn-ghost" type="button" id="mind-download">Unduh peta</button>
@@ -2095,11 +2279,11 @@
               <div class="study-panel" data-study-panel="feynman">
                 <div class="card">
                   <div class="study-head"><span class="study-badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></span><div><p class="study-count">Strategi 4 dari 5</p><h3 class="study-title">Teknik Feynman</h3></div></div>
-                  <p class="study-desc">Uji paham atau belum dengan <strong>menjelaskannya seolah ke anak SMP</strong>. Bagian yang macet atau terpaksa memakai istilah rumit, itu celah yang perlu kamu baca ulang.</p>
+                  <p class="study-desc">Coba jelaskan materinya <strong>seolah kamu sedang bercerita kepada adik kelas</strong>, karena bagian yang terasa macet biasanya memang bagian yang perlu dibaca ulang.</p>
                   <ol class="study-steps">
-                    <li>Pilih satu konsep, tutup bukunya.</li>
-                    <li>Jelaskan dengan bahasa sehari-hari, pakai contoh yang dekat.</li>
-                    <li>Periksa penjelasanmu, temukan celahnya, lalu baca ulang hanya bagian itu.</li>
+                    <li>Pilih satu konsep, lalu tutup dulu bukunya.</li>
+                    <li>Jelaskan dengan bahasa sehari-hari dan contoh yang dekat dengan kehidupanmu.</li>
+                    <li>Periksa penjelasanmu, temukan bagian yang masih bolong, lalu baca ulang bagian itu saja.</li>
                   </ol>
                   <div class="study-tool">
                     <div class="study-field">
@@ -2111,15 +2295,15 @@
                       <textarea class="study-textarea" id="fey-text" rows="6" placeholder="Bayangkan kamu menjelaskan ke adik kelas yang belum pernah dengar istilah ini…"></textarea>
                       <p class="small muted" style="margin-top:7px"><span id="fey-words">0</span> kata</p>
                     </div>
-                    <span class="study-label" id="fey-check-label">Periksa penjelasanmu</span>
+                    <span class="study-label" id="fey-check-label">Tandai yang sudah terasa pas</span>
                     <div class="check-chips" id="fey-checks" role="group" aria-labelledby="fey-check-label">
-                      <button class="fchip" type="button" data-celah="Masih ada istilah rumit yang belum dijelaskan dengan kata sederhana.">Tanpa istilah rumit</button>
-                      <button class="fchip" type="button" data-celah="Belum ada contoh sehari-hari yang membuat konsepnya kebayang.">Ada contoh sehari-hari</button>
-                      <button class="fchip" type="button" data-celah="Urutannya belum mengalir — pembaca bisa bingung mana sebab, mana akibat.">Urutannya mengalir</button>
-                      <button class="fchip" type="button" data-celah="Ada bagian yang kamu lewati karena belum yakin. Itu yang pertama dibaca ulang.">Tidak ada bagian yang dilewati</button>
+                      <button class="fchip" type="button" data-celah="Masih ada istilah rumit yang bisa kamu ganti dengan kata yang lebih sederhana.">Tanpa istilah rumit</button>
+                      <button class="fchip" type="button" data-celah="Contoh sehari-harinya belum ada, padahal itu yang biasanya membuat konsepnya terbayang.">Ada contoh sehari-hari</button>
+                      <button class="fchip" type="button" data-celah="Urutannya masih bisa dirapikan supaya sebab dan akibatnya lebih mudah diikuti.">Urutannya mengalir</button>
+                      <button class="fchip" type="button" data-celah="Ada bagian yang tadi kamu lewati, jadi bagian itulah yang paling baik dibaca ulang lebih dulu.">Tidak ada bagian yang dilewati</button>
                     </div>
                     <div class="study-actions">
-                      <button class="btn-teal" type="button" id="fey-check">Lihat celahku</button>
+                      <button class="btn-teal" type="button" id="fey-check">Lihat yang masih bolong</button>
                       <button class="btn-ghost" type="button" id="fey-copy">Salin penjelasan</button>
                     </div>
                     <div class="study-feedback" id="fey-feedback" role="status"></div>
@@ -2131,11 +2315,11 @@
               <div class="study-panel" data-study-panel="srs">
                 <div class="card">
                   <div class="study-head"><span class="study-badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/><path d="M12 8v4l2.5 2.5"/></svg></span><div><p class="study-count">Strategi 5 dari 5</p><h3 class="study-title">Pengulangan Berjarak</h3></div></div>
-                  <p class="study-desc">Ingatan menguat kalau diulang <strong>tepat sebelum lupa</strong>, bukan diborong semalam. Materi yang sama diulang dengan jarak yang makin lebar: besok, tiga hari, sepekan, lalu dua pekan.</p>
+                  <p class="study-desc">Materi yang sama kita ulangi dengan <strong>jarak yang makin lebar</strong> supaya ingatanmu menguat tanpa harus memborong semuanya dalam semalam.</p>
                   <ol class="study-steps">
-                    <li>Tulis materi yang baru kamu pelajari dan tanggal mulainya.</li>
-                    <li>Ulangi singkat di tiap tanggal — cukup ingat-ingat isinya, bukan membaca ulang semua.</li>
-                    <li>Ketuk barisnya setiap selesai, lalu salin jadwalnya ke kalendermu.</li>
+                    <li>Tulis materi yang baru kamu pelajari beserta tanggal mulainya.</li>
+                    <li>Di setiap tanggalnya, cukup ingat-ingat lagi isinya sebentar tanpa membaca ulang semuanya.</li>
+                    <li>Ketuk barisnya setelah selesai, lalu salin jadwalnya ke kalendermu kalau perlu.</li>
                   </ol>
                   <div class="study-tool">
                     <div class="study-field">
@@ -2150,7 +2334,7 @@
                       </div>
                     </div>
                     <div id="srs-area">
-                      <p class="study-empty">Isi materinya, lalu buat jadwal. Tanggal ulangannya dihitung dari hari kamu mulai belajar.</p>
+                      <p class="study-empty">Isi materinya dulu ya, nanti tanggal ulangannya akan dihitung dari hari kamu mulai belajar.</p>
                     </div>
                     <div class="study-actions">
                       <button class="btn-ghost" type="button" id="srs-copy">Salin jadwal</button>
@@ -2215,36 +2399,42 @@
             <!-- ============ PERASAAN ============ -->
             <section class="screen" id="scr-perasaan" aria-label="Cek perasaan harian">
               <div class="page-head">
-                <h2>Cek Perasaan</h2>
-                <p id="perasaan-date">Bagaimana kabarmu hari ini? Jawabanmu hanya untukmu.</p>
+                <p class="feel-date" id="perasaan-date">Hari ini</p>
+                <h2>Bagaimana kabarmu hari ini?</h2>
+                <p class="feel-intro">Di sini tidak ada jawaban yang benar atau salah, jadi ceritakan saja keadaanmu apa adanya dan catatan ini hanya untukmu.</p>
               </div>
 
-              <div class="sec-row"><h3 class="sec-title">Perasaanmu secara umum</h3></div>
-              <div class="mood-row" id="mood-row">
+              <div class="feel-sheet">
+                <div class="feel-part">
+                  <h3 class="feel-q">Secara umum, hari ini terasa seperti apa?</h3>
+                  <div class="mood-choices" id="mood-row" role="group" aria-label="Perasaanmu secara umum">
                 <button class="mood" type="button" data-mood="Berat">
-                  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8 17.2c1.2-1.3 2.5-2 4-2s2.8.7 4 2"/></svg>
-                  Berat
+                  <span class="mood-face"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8 17.2c1.2-1.3 2.5-2 4-2s2.8.7 4 2"/></svg></span>
+                  <span class="mood-name">Berat</span>
                 </button>
                 <button class="mood" type="button" data-mood="Kurang baik">
-                  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.5 16.5c1.1-.9 2.3-1.3 3.5-1.3s2.4.4 3.5 1.3"/></svg>
-                  Kurang baik
+                  <span class="mood-face"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.5 16.5c1.1-.9 2.3-1.3 3.5-1.3s2.4.4 3.5 1.3"/></svg></span>
+                  <span class="mood-name">Kurang baik</span>
                 </button>
                 <button class="mood" type="button" data-mood="Biasa saja">
-                  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.5 15.8h7"/></svg>
-                  Biasa saja
+                  <span class="mood-face"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.5 15.8h7"/></svg></span>
+                  <span class="mood-name">Biasa saja</span>
                 </button>
                 <button class="mood" type="button" data-mood="Baik">
-                  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.2 14.6c1 1.4 2.3 2.1 3.8 2.1s2.8-.7 3.8-2.1"/></svg>
-                  Baik
+                  <span class="mood-face"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.2 14.6c1 1.4 2.3 2.1 3.8 2.1s2.8-.7 3.8-2.1"/></svg></span>
+                  <span class="mood-name">Baik</span>
                 </button>
                 <button class="mood" type="button" data-mood="Sangat baik">
-                  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 9.6c.5-.6 1.1-.8 1.8-.5M14 9.1c.7-.3 1.3-.1 1.8.5" /><path d="M7.8 14.2c1.1 1.8 2.5 2.7 4.2 2.7s3.1-.9 4.2-2.7"/></svg>
-                  Sangat baik
+                  <span class="mood-face"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 9.6c.5-.6 1.1-.8 1.8-.5M14 9.1c.7-.3 1.3-.1 1.8.5" /><path d="M7.8 14.2c1.1 1.8 2.5 2.7 4.2 2.7s3.1-.9 4.2-2.7"/></svg></span>
+                  <span class="mood-name">Sangat baik</span>
                 </button>
-              </div>
+                  </div>
+                </div>
 
-              <div class="sec-row"><h3 class="sec-title">Yang sedang kamu rasakan</h3></div>
-              <div class="chips" id="feel-chips">
+                <div class="feel-part">
+                  <h3 class="feel-q">Ada rasa lain yang ikut menemani?</h3>
+                  <p class="feel-hint">Pilih yang terasa dekat saja, boleh lebih dari satu dan boleh juga dilewati.</p>
+                  <div class="chips" id="feel-chips">
                 <button class="fchip" type="button">Tenang</button>
                 <button class="fchip" type="button">Bersyukur</button>
                 <button class="fchip" type="button">Semangat</button>
@@ -2254,19 +2444,23 @@
                 <button class="fchip" type="button">Sedih</button>
                 <button class="fchip" type="button">Banyak pikiran</button>
                 <button class="fchip" type="button">Kesepian</button>
+                  </div>
+                </div>
+
+                <div class="feel-part">
+                  <label class="feel-q" for="journal">Satu kalimat untuk hari ini</label>
+                  <textarea class="journal" id="journal" rows="3" placeholder="Tulis apa adanya ya, satu kalimat saja sudah cukup…"></textarea>
+                </div>
               </div>
 
-              <div class="sec-row"><h3 class="sec-title">Satu kalimat untuk hari ini</h3></div>
-              <textarea class="journal" id="journal" rows="3" placeholder="Tulis apa adanya, satu kalimat saja cukup…" aria-label="Satu kalimat untuk hari ini"></textarea>
-
-              <button class="btn-gold feel-save" type="button" id="btn-feel-save">Simpan cek perasaan</button>
-              <div class="feel-saved" id="feel-saved">
-                <h3>Tersimpan. Terima kasih sudah jujur hari ini.</h3>
+              <button class="btn-gold feel-save" type="button" id="btn-feel-save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Simpan catatan hari ini</button>
+              <div class="feel-saved" id="feel-saved" role="status">
+                <h3>Makasih ya, sudah mau jujur sama perasaanmu hari ini.</h3>
                 <p id="feel-saved-text">Catatanmu tersimpan sebagai catatan privat di akunmu.</p>
               </div>
 
-              <div class="sec-row"><h3 class="sec-title">Pola 7 Hari Terakhir</h3></div>
-              <div class="card">
+              <section class="feel-week" aria-label="Pola perasaan 7 hari terakhir">
+                <h3 class="feel-q">Seminggu terakhir ini</h3>
                 <div class="week-chart" id="feel-week-chart" aria-label="Grafik perasaan 7 hari terakhir">
                   <div class="wc"><div class="bar" style="height:62%"></div><span class="wl"></span></div>
                   <div class="wc"><div class="bar mid" style="height:44%"></div><span class="wl"></span></div>
@@ -2276,8 +2470,8 @@
                   <div class="wc"><div class="bar mid" style="height:50%"></div><span class="wl"></span></div>
                   <div class="wc"><div class="bar" style="height:66%"></div><span class="wl"></span></div>
                 </div>
-                <p class="small muted" style="margin-top:12px">Akhir pekan cenderung lebih berat. Hari-hari dengan habits lengkap biasanya terasa lebih baik.</p>
-              </div>
+                <p class="feel-week-note">Akhir pekan memang cenderung terasa lebih berat, sementara hari-hari saat kebiasaan baikmu lengkap biasanya terasa lebih ringan.</p>
+              </section>
             </section>
 
 
@@ -2966,8 +3160,7 @@
         (function pasangTanggal() {
           document.getElementById('beranda-date').textContent = tanggalPanjang(hariIni);
           document.getElementById('habits-date').textContent = tanggalPanjang(hariIni);
-          document.getElementById('perasaan-date').textContent =
-            tanggalPanjang(hariIni) + ' · Bagaimana kabarmu hari ini? Jawabanmu hanya untukmu.';
+          document.getElementById('perasaan-date').textContent = tanggalPanjang(hariIni);
 
           document.querySelectorAll('#habit-week-strip .day-dot').forEach(function (dot, i) {
             var d = geserHari(hariIni, i - 5);
@@ -3170,18 +3363,24 @@
           c.addEventListener('click', function () { c.classList.toggle('sel'); });
         });
         document.getElementById('btn-feel-save').addEventListener('click', function () {
-          if (!selectedMood) { toast('Pilih dulu perasaanmu hari ini'); return; }
+          if (!selectedMood) { toast('Pilih dulu ya, hari ini terasa seperti apa'); return; }
           var chosen = [];
-          document.querySelectorAll('#feel-chips .fchip.sel').forEach(function (c) { chosen.push(c.textContent.trim()); });
+          document.querySelectorAll('#feel-chips .fchip.sel').forEach(function (c) { chosen.push(c.textContent.trim().toLowerCase()); });
           var note = document.getElementById('journal').value.trim();
-          var txt = 'Hari ini kamu merasa: ' + selectedMood + '.';
-          if (chosen.length) txt += ' Yang dirasakan: ' + chosen.join(', ').toLowerCase() + '.';
-          if (note) txt += ' Catatanmu: \u201C' + note + '\u201D';
+          var txt = 'Hari ini kamu merasa ' + selectedMood.toLowerCase();
+          if (chosen.length) {
+            var rasa = chosen.length > 1
+              ? chosen.slice(0, -1).join(', ') + ' dan ' + chosen[chosen.length - 1]
+              : chosen[0];
+            txt += ', ditemani rasa ' + rasa;
+          }
+          txt += '.';
+          if (note) txt += ' Kalimat yang kamu tinggalkan untuk hari ini: \u201C' + note + '\u201D';
           document.getElementById('feel-saved-text').textContent = txt;
           document.getElementById('feel-saved').classList.add('show');
-          document.getElementById('feel-prompt-title').textContent = 'Hari ini sudah dicek';
-          document.getElementById('feel-prompt-text').textContent = 'Kamu merasa ' + selectedMood.toLowerCase() + '. Ketuk kalau mau diubah.';
-          toast('Cek perasaan tersimpan');
+          document.getElementById('feel-prompt-title').textContent = 'Kabarmu hari ini sudah tercatat';
+          document.getElementById('feel-prompt-text').textContent = 'Kamu merasa ' + selectedMood.toLowerCase() + ' hari ini, dan catatannya boleh kamu ubah kapan pun kalau perasaanmu berubah.';
+          toast('Catatan perasaanmu sudah tersimpan');
         });
 
 
@@ -3814,16 +4013,16 @@
           var topik = el('pomo-topic-input').value.trim();
           el('pomo-topic').textContent = pomoFase === 'fokus'
             ? topik
-            : 'Berdiri, minum, jauhkan mata dari layar.';
+            : 'Istirahat dulu ya, kamu boleh berdiri, minum, dan menjauh sebentar dari layar.';
         }
         function pomoGantiFase(otomatis) {
           if (pomoFase === 'fokus') {
             if (otomatis) pomoSesi++;
             pomoFase = 'istirahat'; pomoSisa = POMO_ISTIRAHAT;
-            if (otomatis) toast('Sesi fokus selesai. Istirahat 10 menit, kamu sudah bekerja baik.');
+            if (otomatis) toast('Sesi fokusmu selesai, sekarang istirahat 10 menit dulu ya');
           } else {
             pomoFase = 'fokus'; pomoSisa = POMO_FOKUS;
-            if (otomatis) toast('Istirahat selesai. Siap fokus lagi 50 menit?');
+            if (otomatis) toast('Istirahatnya selesai, kita lanjut fokus lagi pelan-pelan ya');
           }
           pomoPernah = false;
           if (pomoJalan) pomoBerakhir = Date.now() + pomoSisa * 1000;
@@ -3873,7 +4072,7 @@
           if (!kartu.length) {
             var kosong = document.createElement('p');
             kosong.className = 'study-empty';
-            kosong.textContent = 'Belum ada kartu. Tambahkan satu pertanyaan dari materi yang baru kamu pelajari, lalu latih ingatanmu di sini.';
+            kosong.textContent = 'Kartunya masih kosong, jadi kamu bisa mulai dari satu pertanyaan kecil dari materi yang baru kamu pelajari.';
             area.appendChild(kosong);
             return;
           }
@@ -3881,8 +4080,8 @@
           if (posisiKartu >= antreKartu.length) {
             var selesai = document.createElement('div');
             selesai.className = 'study-empty';
-            selesai.textContent = 'Latihan selesai: ' + ingat + ' dari ' + kartu.length + ' kartu sudah kamu ingat.' +
-              (ingat < kartu.length ? ' Yang belum, ulangi sekarang selagi masih hangat.' : ' Semua menempel — ulangi lagi besok supaya awet.');
+            selesai.textContent = 'Kamu sudah mengingat ' + ingat + ' dari ' + kartu.length + ' kartu dalam latihan ini.' +
+              (ingat < kartu.length ? ' Yang belum ingat boleh kamu ulangi sekarang selagi materinya masih hangat.' : ' Semuanya sudah menempel, nanti boleh kamu ulangi lagi besok supaya tetap awet.');
             area.appendChild(selesai);
             var aksi = document.createElement('div'); aksi.className = 'study-actions';
             if (ingat < kartu.length) {
@@ -3903,7 +4102,7 @@
           var k = kartu[antreKartu[posisiKartu]];
           var box = document.createElement('div'); box.className = 'recall-card';
           var meta = document.createElement('p'); meta.className = 'rc-meta';
-          meta.textContent = 'KARTU ' + (posisiKartu + 1) + ' DARI ' + antreKartu.length + ' · INGAT ' + ingat + '/' + kartu.length;
+          meta.textContent = 'Kartu ' + (posisiKartu + 1) + ' dari ' + antreKartu.length + ' · sudah ingat ' + ingat + ' dari ' + kartu.length;
           var q = document.createElement('p'); q.className = 'rc-q'; q.textContent = k.q;
           box.appendChild(meta); box.appendChild(q);
           var label = document.createElement('label');
@@ -3912,10 +4111,10 @@
           label.textContent = 'Tulis dulu yang kamu ingat';
           var ingatan = document.createElement('textarea');
           ingatan.className = 'study-textarea'; ingatan.id = 'recall-memory'; ingatan.rows = 3;
-          ingatan.placeholder = 'Tanpa mengintip — macet pun tidak apa-apa, itu bagian dari belajarnya';
+          ingatan.placeholder = 'Tulis yang kamu ingat saja ya, macet di tengah pun tidak apa-apa';
           box.appendChild(label); box.appendChild(ingatan);
           var jawaban = document.createElement('div'); jawaban.className = 'recall-answer';
-          var jJudul = document.createElement('strong'); jJudul.textContent = 'JAWABANMU DI KARTU';
+          var jJudul = document.createElement('strong'); jJudul.textContent = 'Jawaban di kartumu';
           jawaban.appendChild(jJudul);
           jawaban.appendChild(document.createTextNode(k.a));
           box.appendChild(jawaban);
@@ -3949,7 +4148,7 @@
           el('recall-q').value = ''; el('recall-a').value = '';
           if (posisiKartu >= antreKartu.length) mulaiLatihan(false);
           else { antreKartu.push(kartu.length - 1); renderRecall(); }
-          toast('Kartu ditambahkan — sekarang ' + kartu.length + ' kartu');
+          toast('Kartunya sudah ditambahkan, sekarang ada ' + kartu.length + ' kartu');
         });
         el('recall-clear').addEventListener('click', function () {
           kartu = []; antreKartu = []; posisiKartu = 0; renderRecall();
@@ -4039,11 +4238,11 @@
           kotak.innerHTML = '';
           var h = document.createElement('h4');
           if (!teks) {
-            h.textContent = 'Tulis dulu penjelasanmu';
+            h.textContent = 'Penjelasanmu masih kosong';
             kotak.appendChild(h);
             var p0 = document.createElement('ul');
             var li0 = document.createElement('li');
-            li0.textContent = 'Celahnya baru kelihatan setelah kamu mencoba menjelaskan tanpa membuka buku.';
+            li0.textContent = 'Tulis dulu semampumu tanpa membuka buku, nanti bagian yang masih bolong akan kelihatan sendiri.';
             p0.appendChild(li0); kotak.appendChild(p0);
             kotak.classList.add('show');
             return;
@@ -4053,12 +4252,12 @@
             if (!c.classList.contains('sel')) celah.push(c.getAttribute('data-celah'));
           });
           if (teks.split(/\s+/).length < 40) {
-            celah.push('Penjelasanmu masih sangat pendek — kemungkinan ada langkah yang terloncat. Coba uraikan satu per satu.');
+            celah.push('Penjelasanmu masih cukup pendek, jadi mungkin ada langkah yang terloncat dan bisa kamu uraikan satu per satu.');
           }
-          h.textContent = celah.length ? 'Celah yang perlu dibaca ulang' : 'Penjelasanmu sudah utuh';
+          h.textContent = celah.length ? 'Bagian yang bisa kamu baca ulang' : 'Penjelasanmu sudah utuh';
           kotak.appendChild(h);
           var ul = document.createElement('ul');
-          (celah.length ? celah : ['Bahasa sederhana, ada contoh, urut, dan tidak ada yang dilewati. Simpan penjelasan ini — ini catatan terbaikmu.'])
+          (celah.length ? celah : ['Bahasa yang kamu pakai sudah sederhana, contohnya ada, urutannya mengalir, dan tidak ada bagian yang terlewati, jadi penjelasan ini layak kamu simpan sebagai catatan.'])
             .forEach(function (t) {
               var li = document.createElement('li'); li.textContent = t; ul.appendChild(li);
             });
@@ -4090,11 +4289,11 @@
           var bagian = nilai.split('-').map(Number);
           var mulai = new Date(bagian[0], bagian[1] - 1, bagian[2]);
           var tahap = [
-            { hari: 0, label: 'Hari ini', cara: 'Pelajari, lalu tutup dengan mengingat isinya' },
+            { hari: 0, label: 'Hari ini', cara: 'Pelajari materinya, lalu tutup dengan mengingat isinya' },
             { hari: 1, label: '+1 hari', cara: 'Ingat-ingat lagi tanpa membuka catatan' },
-            { hari: 3, label: '+3 hari', cara: 'Ulangi singkat, cek bagian yang macet' },
-            { hari: 7, label: '+7 hari', cara: 'Jelaskan dengan bahasamu sendiri' },
-            { hari: 14, label: '+14 hari', cara: 'Ulangan terakhir — sesudah ini biasanya awet' }
+            { hari: 3, label: '+3 hari', cara: 'Ulangi sebentar dan cek bagian yang masih macet' },
+            { hari: 7, label: '+7 hari', cara: 'Jelaskan lagi dengan bahasamu sendiri' },
+            { hari: 14, label: '+14 hari', cara: 'Ulangan terakhir supaya materinya makin awet' }
           ];
           jadwalUlang = tahap.map(function (t) {
             var d = new Date(mulai); d.setDate(d.getDate() + t.hari);
