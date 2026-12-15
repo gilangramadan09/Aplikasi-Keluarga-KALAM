@@ -4615,6 +4615,16 @@ async function mulai(){
     await sb.from('progres_habits').upsert({pengguna_id:profilSaya.id,tanggal:hariIni,habits_selesai:selesai,total:7},{onConflict:'pengguna_id,tanggal'});
   },true);
 }
+
+  document.addEventListener('click',async e=>{
+    const t=e.target.closest('button');
+    if(!t||t.textContent.trim()!=='Pinjam')return;
+    if(!profilSaya||profilSaya.status!=='disetujui'){alert('Masuk dulu dan tunggu persetujuan pengurus ya, baru bisa pinjam buku.');return}
+    const kartu=t.closest('article,li,div');
+    const judul=(kartu?kartu.querySelector('h3,h4,b,strong'):null)?.textContent?.trim()||'Buku KALAM';
+    const {error}=await sb.from('peminjaman_buku').insert({pengguna_id:profilSaya.id,judul_buku:judul});
+    alert(error?error.message:'Buku "'+judul+'" tercatat kamu pinjam. Selamat membaca.');
+  },true);
 mulai();
 })();
 </script>
