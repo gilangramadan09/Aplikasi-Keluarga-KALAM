@@ -4462,5 +4462,160 @@
         }, { passive: true });
       })();
     </script>
-  <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script></body>
+  <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+const URL_SB='https://mtwwxtocybqvlogrnopv.supabase.co';
+const KEY_SB='sb_publishable_RShLCWS6PFRB9iOonCFrvw_ZYzvJ9AJ';
+const sb=window.supabase.createClient(URL_SB,KEY_SB);
+const css=document.createElement('style');css.textContent=`
+#kalam-auth{position:fixed;inset:0;z-index:9999;background:#194350;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Nunito Sans,system-ui,sans-serif}
+#kalam-auth .kotak{background:#faf8f2;border-radius:28px;padding:28px 24px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#kalam-auth h2{font-family:Nunito,sans-serif;color:#194350;margin:0 0 4px;font-size:24px}
+#kalam-auth p{color:#5a6b6f;margin:0 0 18px;font-size:14px;line-height:1.5}
+#kalam-auth input,#kalam-auth select,#kalam-auth textarea{width:100%;box-sizing:border-box;padding:13px 15px;margin:0 0 11px;border:1px solid #e4ddcb;border-radius:15px;background:#fff;font:inherit;font-size:15px}
+#kalam-auth button{width:100%;padding:14px;border:0;border-radius:16px;background:#194350;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#kalam-auth .tautan{background:none;color:#194350;font-weight:700;padding:10px}
+#kalam-auth .pesan{font-size:13px;color:#9a3b2e;min-height:18px;margin:4px 0}
+#kalam-admin-btn{position:fixed;right:16px;bottom:96px;z-index:9998;background:#d4a93a;color:#194350;border:0;border-radius:999px;padding:13px 18px;font:inherit;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.22);cursor:pointer}
+#kalam-panel{position:fixed;inset:0;z-index:9999;background:rgba(18,54,64,.55);display:flex;align-items:flex-end;justify-content:center}
+#kalam-panel .lembar{background:#faf8f2;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px;font-family:Nunito Sans,system-ui,sans-serif;color:#234}
+#kalam-panel h3{font-family:Nunito,sans-serif;color:#194350;margin:20px 0 8px}
+#kalam-panel input,#kalam-panel textarea,#kalam-panel select{width:100%;box-sizing:border-box;padding:12px 14px;margin:0 0 9px;border:1px solid #e4ddcb;border-radius:14px;background:#fff;font:inherit}
+#kalam-panel button{padding:11px 16px;border:0;border-radius:14px;background:#194350;color:#fff;font:inherit;font-weight:800;cursor:pointer;margin:2px 4px 2px 0}
+#kalam-panel .baris{background:#fff;border:1px solid #eee5d2;border-radius:16px;padding:12px 14px;margin:0 0 9px;font-size:14px}
+#kalam-panel .kecil{font-size:12px;color:#778}`;
+document.head.appendChild(css);
+let profilSaya=null;
+function el(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
+function tampilAuth(mode){
+  document.getElementById('kalam-auth')?.remove();
+  const daftar=mode==='daftar';
+  const o=el(`<div id="kalam-auth"><div class="kotak">
+    <h2>${daftar?'Gabung Keluarga KALAM':'Assalamu\'alaikum'}</h2>
+    <p>${daftar?'Daftar pakai email apa saja. Akunmu disetujui pengurus dulu sebelum bisa masuk.':'Masuk untuk melanjutkan perjalanan baikmu hari ini.'}</p>
+    ${daftar?'<input id="ka-nama" placeholder="Nama lengkap"><input id="ka-nim" placeholder="NIM (boleh kosong)"><input id="ka-divisi" placeholder="Divisi / departemen">':''}
+    <input id="ka-email" type="email" placeholder="Email" autocomplete="email">
+    <input id="ka-sandi" type="password" placeholder="Kata sandi" autocomplete="${daftar?'new-password':'current-password'}">
+    <div class="pesan" id="ka-pesan"></div>
+    <button id="ka-kirim">${daftar?'Daftar':'Masuk'}</button>
+    <button class="tautan" id="ka-ganti">${daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</button>
+  </div></div>`);
+  document.body.appendChild(o);
+  o.querySelector('#ka-ganti').onclick=()=>tampilAuth(daftar?'masuk':'daftar');
+  o.querySelector('#ka-kirim').onclick=async()=>{
+    const pesan=o.querySelector('#ka-pesan');pesan.textContent='Sebentar ya…';
+    const email=o.querySelector('#ka-email').value.trim(),password=o.querySelector('#ka-sandi').value;
+    try{
+      if(daftar){
+        const nama=o.querySelector('#ka-nama').value.trim();
+        if(!nama)throw new Error('Namanya diisi dulu ya.');
+        const {data,error}=await sb.auth.signUp({email,password});
+        if(error)throw error;
+        if(data.user){
+          const {error:e2}=await sb.from('profil').insert({id:data.user.id,nama,nim:o.querySelector('#ka-nim').value.trim()||null,divisi:o.querySelector('#ka-divisi').value.trim()||null});
+          if(e2&&!String(e2.message).includes('duplicate'))throw e2;
+        }
+        pesan.style.color='#194350';pesan.textContent='Terdaftar. Kalau diminta, cek email untuk konfirmasi, lalu masuk. Akunmu menunggu persetujuan pengurus.';
+      }else{
+        const {error}=await sb.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        await mulai();
+      }
+    }catch(e){pesan.style.color='#9a3b2e';pesan.textContent=e.message||'Ada yang belum beres, coba lagi ya.'}
+  };
+}
+function tampilMenunggu(){
+  document.getElementById('kalam-auth')?.remove();
+  const o=el(`<div id="kalam-auth"><div class="kotak">
+    <h2>Sebentar lagi, ${profilSaya?profilSaya.nama.split(' ')[0]:''}</h2>
+    <p>Akunmu sudah terdaftar dan sedang menunggu persetujuan pengurus KALAM. Nanti setelah disetujui, kamu bisa masuk dan memakai semua fiturnya.</p>
+    <button id="ka-keluar">Keluar</button></div></div>`);
+  document.body.appendChild(o);
+  o.querySelector('#ka-keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
+}
+async function muatPengumuman(){
+  const {data}=await sb.from('pengumuman').select('*').order('dibuat_pada',{ascending:false}).limit(5);
+  if(!data||!data.length)return;
+  const wadah=document.querySelector('main')||document.body;
+  const kartu=el(`<section style="margin:16px;padding:18px 20px;background:#fff;border:1px solid #eee5d2;border-radius:24px;font-family:Nunito Sans,sans-serif">
+    <div style="font-weight:900;color:#194350;font-family:Nunito,sans-serif">Kabar dari pengurus</div>
+    ${data.map(p=>`<div style="margin-top:12px"><b style="color:#234">${p.judul}</b><div style="color:#5a6b6f;font-size:14px;line-height:1.55">${p.isi}</div></div>`).join('')}
+  </section>`);
+  wadah.prepend(kartu);
+}
+async function panelAdmin(){
+  document.getElementById('kalam-panel')?.remove();
+  const p=el(`<div id="kalam-panel"><div class="lembar">
+    <h3 style="margin-top:0">Dashboard Admin Inti</h3>
+    <div class="kecil">Halo ${profilSaya.nama}. Dari sini pengumuman dan jadwal langsung tampil ke anggota.</div>
+    <h3>Buat pengumuman</h3>
+    <input id="kp-judul" placeholder="Judul pengumuman"><textarea id="kp-isi" rows="3" placeholder="Isi pengumuman"></textarea>
+    <button id="kp-kirim">Terbitkan pengumuman</button>
+    <h3>Buat jadwal</h3>
+    <input id="kj-nama" placeholder="Nama kegiatan"><input id="kj-tanggal" type="date">
+    <input id="kj-jam" type="time"><input id="kj-tempat" placeholder="Tempat">
+    <button id="kj-kirim">Simpan jadwal</button>
+    <h3>Akun menunggu persetujuan</h3><div id="kp-menunggu">Memuat…</div>
+    <h3>Rekap progres habits terbaru</h3><div id="kp-rekap">Memuat…</div>
+    <button id="kp-tutup" style="background:#e9e1cd;color:#194350;margin-top:16px">Tutup</button>
+    <button id="kp-keluar" style="background:#f3ddd6;color:#9a3b2e">Keluar akun</button>
+  </div></div>`);
+  document.body.appendChild(p);
+  p.querySelector('#kp-tutup').onclick=()=>p.remove();
+  p.querySelector('#kp-keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  p.querySelector('#kp-kirim').onclick=async()=>{
+    const {error}=await sb.from('pengumuman').insert({judul:p.querySelector('#kp-judul').value,isi:p.querySelector('#kp-isi').value,dibuat_oleh:profilSaya.id});
+    alert(error?error.message:'Pengumuman terbit. Anggota bisa melihatnya di Beranda.');
+  };
+  p.querySelector('#kj-kirim').onclick=async()=>{
+    const {error}=await sb.from('jadwal').insert({nama_kegiatan:p.querySelector('#kj-nama').value,tanggal:p.querySelector('#kj-tanggal').value,jam_mulai:p.querySelector('#kj-jam').value||null,tempat:p.querySelector('#kj-tempat').value||null,dibuat_oleh:profilSaya.id});
+    alert(error?error.message:'Jadwal tersimpan.');
+  };
+  const {data:menunggu}=await sb.from('profil').select('*').eq('status','menunggu');
+  const wadah=p.querySelector('#kp-menunggu');
+  wadah.innerHTML=menunggu&&menunggu.length?'':'<div class="baris">Tidak ada yang menunggu. Semua beres.</div>';
+  (menunggu||[]).forEach(u=>{
+    const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.divisi||''} ${u.nim||''}</span><br>
+      <select><option value="anggota">Anggota biasa</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin inti</option></select>
+      <button>Setujui</button></div>`);
+    b.querySelector('button').onclick=async()=>{
+      const {error}=await sb.from('profil').update({status:'disetujui',peran:b.querySelector('select').value}).eq('id',u.id);
+      alert(error?error.message:u.nama+' sudah disetujui.');panelAdmin();
+    };
+    wadah.appendChild(b);
+  });
+  const {data:rekap}=await sb.from('progres_habits').select('tanggal,habits_selesai,total,profil(nama)').order('dikirim_pada',{ascending:false}).limit(20);
+  p.querySelector('#kp-rekap').innerHTML=rekap&&rekap.length?rekap.map(r=>`<div class="baris"><b>${r.profil?r.profil.nama:'Anggota'}</b> · ${r.tanggal}<br><span class="kecil">${(r.habits_selesai||[]).length} dari ${r.total} habits selesai</span></div>`).join(''):'<div class="baris">Belum ada progres yang terkirim.</div>';
+}
+async function mulai(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){tampilAuth('masuk');return}
+  let {data:profil}=await sb.from('profil').select('*').eq('id',session.user.id).maybeSingle();
+  if(!profil){
+    const nama=(session.user.email||'Anggota KALAM').split('@')[0];
+    await sb.from('profil').insert({id:session.user.id,nama});
+    ({data:profil}=await sb.from('profil').select('*').eq('id',session.user.id).maybeSingle());
+  }
+  profilSaya=profil;
+  if(!profil||profil.status!=='disetujui'){tampilMenunggu();return}
+  document.getElementById('kalam-auth')?.remove();
+  muatPengumuman();
+  if(profil.peran==='admin_inti'&&!document.getElementById('kalam-admin-btn')){
+    const b=el('<button id="kalam-admin-btn">Dashboard Admin</button>');
+    b.onclick=panelAdmin;document.body.appendChild(b);
+  }
+  // Submit progres habits benar-benar terkirim
+  document.addEventListener('click',async e=>{
+    const t=e.target.closest('button');
+    if(!t||!/Submit (ulang )?Progres hari ini/i.test(t.textContent))return;
+    const selesai=Array.from(document.querySelectorAll('[aria-pressed="true"],.selesai,.done')).slice(0,7).map(x=>x.textContent.trim().slice(0,60));
+    const hariIni=new Date().toISOString().slice(0,10);
+    await sb.from('progres_habits').upsert({pengguna_id:profilSaya.id,tanggal:hariIni,habits_selesai:selesai,total:7},{onConflict:'pengguna_id,tanggal'});
+  },true);
+}
+mulai();
+})();
+</script>
+</body>
 </html>
