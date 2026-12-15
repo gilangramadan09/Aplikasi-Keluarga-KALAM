@@ -384,6 +384,7 @@
       .overline.dark { color: #9b7a2e; }
       .overline.dark::before { display: none; }
       .welcome .greeting { margin-top: 18px; color: #d6e1e0; font-size: 16.5px; font-weight: 600; }
+      .welcome .welcome-date { margin-top: 5px; color: #f1d98e; font-size: 13px; font-weight: 750; line-height: 1.5; }
       .welcome h1 {
         font-family: var(--font-display);
         font-size: clamp(31px, 5.4vw, 46px); font-weight: 850; line-height: 1.13;
@@ -597,6 +598,25 @@
         border-radius: 21px; padding: 16px 18px; font-size: 13.5px; color: #24513c; line-height: 1.68;
       }
       .all-done.show { display: block; }
+      .habit-submit { margin-top: 16px; }
+      .habit-submit .btn-gold {
+        width: 100%; min-height: 58px;
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        font-family: var(--font-display); font-size: 15.5px; font-weight: 800;
+      }
+      .habit-submit .btn-gold.submitted { background: var(--green-bg); color: var(--green); box-shadow: none; cursor: default; }
+      .habit-submit-note { font-size: 12.5px; color: var(--muted); line-height: 1.65; text-align: center; margin: 10px 8px 0; }
+      .habit-submit-result {
+        display: none; margin-top: 14px; background: #e7efed;
+        border: 1px solid #d7e3df; border-radius: 24px 24px 24px 9px; padding: 18px;
+      }
+      .habit-submit-result.show { display: block; }
+      .habit-submit-result h3 { font-family: var(--font-display); font-size: 16.5px; font-weight: 800; color: var(--teal-dark); line-height: 1.4; }
+      .habit-submit-result p { font-size: 13.5px; color: #3d555c; line-height: 1.7; margin-top: 7px; }
+      .habit-submit-result #habit-submit-summary { font-weight: 750; color: var(--teal-dark); }
+      .habit-submit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 15px; }
+      .habit-submit-actions button { width: 100%; min-height: 48px; }
+      @media (max-width: 380px) { .habit-submit-actions { grid-template-columns: 1fr; } }
       .privacy-note { display: flex; gap: 10px; margin: 20px 5px 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
       .privacy-note svg { flex: none; margin-top: 3px; color: var(--teal); }
 
@@ -1577,6 +1597,7 @@
                 <div class="welcome-text">
                   <p class="overline">SELAMAT DATANG KEMBALI</p>
                   <p class="greeting">Assalamu'alaikum, Gilang</p>
+                  <p class="welcome-date" id="beranda-date"></p>
                   <h1>Setiap langkah baik<br />punya <em>arti.</em></h1>
                   <p class="welcome-desc">Semoga Allah mudahkan ikhtiarmu hari ini. Yuk, lanjutkan hal-hal baik yang sedang kamu bangun.</p>
                   <button class="welcome-link" type="button" data-goto="habits">Lihat perjalanan hari ini <span aria-hidden="true">↗</span></button>
@@ -1702,17 +1723,17 @@
             <section class="screen" id="scr-habits" aria-label="Habits harian">
               <div class="page-head">
                 <h2>Habits Harian</h2>
-                <p>Senin, 7 Desember 2026 · Centang yang sudah kamu kerjakan hari ini.</p>
+                <p id="habits-date">Centang yang sudah kamu kerjakan hari ini.</p>
               </div>
 
-              <div class="week-strip" aria-label="Ringkasan pekan ini">
-                <div class="day-dot full"><div class="dl">Rab</div><div class="dc">2</div></div>
-                <div class="day-dot full"><div class="dl">Kam</div><div class="dc">3</div></div>
-                <div class="day-dot part"><div class="dl">Jum</div><div class="dc">4</div></div>
-                <div class="day-dot full"><div class="dl">Sab</div><div class="dc">5</div></div>
-                <div class="day-dot part"><div class="dl">Min</div><div class="dc">6</div></div>
-                <div class="day-dot today"><div class="dl">Sen</div><div class="dc">7</div></div>
-                <div class="day-dot"><div class="dl">Sel</div><div class="dc">8</div></div>
+              <div class="week-strip" id="habit-week-strip" aria-label="Ringkasan pekan ini">
+                <div class="day-dot full"><div class="dl"></div><div class="dc"></div></div>
+                <div class="day-dot full"><div class="dl"></div><div class="dc"></div></div>
+                <div class="day-dot part"><div class="dl"></div><div class="dc"></div></div>
+                <div class="day-dot full"><div class="dl"></div><div class="dc"></div></div>
+                <div class="day-dot part"><div class="dl"></div><div class="dc"></div></div>
+                <div class="day-dot today"><div class="dl"></div><div class="dc"></div></div>
+                <div class="day-dot"><div class="dl"></div><div class="dc"></div></div>
               </div>
 
               <div class="card habit-progress">
@@ -1759,6 +1780,24 @@
               </div>
 
               <div class="all-done" id="all-done">Masya Allah, semua habits hari ini selesai. Streak-mu lanjut ke hari ke-13 besok kalau konsisten lagi.</div>
+
+              <div class="habit-submit">
+                <button class="btn-gold" type="button" id="btn-submit-progres">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+                  <span id="btn-submit-progres-label">Submit Progres hari ini</span>
+                </button>
+                <p class="habit-submit-note" id="habit-submit-note">Di prototipe ini, submit merangkum progresmu di sesi ini saja — salin atau unduh ringkasannya kalau mau menyimpannya.</p>
+                <div class="habit-submit-result" id="habit-submit-result" role="status" aria-live="polite">
+                  <h3>Progres hari ini terangkum di sesi ini</h3>
+                  <p id="habit-submit-summary"></p>
+                  <p id="habit-submit-detail"></p>
+                  <p>Ringkasan ini tidak terkirim ke akun atau server, dan tidak ditampilkan sebagai peringkat publik.</p>
+                  <div class="habit-submit-actions">
+                    <button class="btn-teal" type="button" id="btn-copy-progres">Salin ringkasan</button>
+                    <button class="btn-ghost" type="button" id="btn-download-progres">Unduh ringkasan</button>
+                  </div>
+                </div>
+              </div>
 
               <div class="privacy-note">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1984,19 +2023,19 @@
               <div class="card presensi-now" style="margin-top:14px">
                 <span class="chip gold">Berlangsung minggu ini</span>
                 <h3 style="margin-top:10px">Dirosah Islamiyyah</h3>
-                <p>Kamis, 10 Desember 2026 · 19.30–21.00 WIB<br />Sekretariat KALAM, Kampus Bumi Siliwangi</p>
+                <p><span id="presensi-dirosah-date"></span> · 19.30–21.00 WIB<br />Sekretariat KALAM, Kampus Bumi Siliwangi</p>
                 <button class="btn-gold" type="button" id="btn-presensi">Presensi — Saya Hadir</button>
               </div>
 
               <div class="sec-row"><h3 class="sec-title">Akan Datang</h3></div>
               <div class="card" style="padding:4px 16px">
                 <div class="presensi-item">
-                  <div class="date-box"><div class="d">12</div><div class="m">Des</div></div>
+                  <div class="date-box" data-schedule-date="kajian"><div class="d"></div><div class="m"></div></div>
                   <div class="pi"><h3>Kajian Pekanan</h3><p>Sabtu · 09.00–11.00 WIB · Aula kampus</p></div>
                   <span class="chip teal">Terjadwal</span>
                 </div>
                 <div class="presensi-item">
-                  <div class="date-box"><div class="d">13</div><div class="m">Des</div></div>
+                  <div class="date-box" data-schedule-date="mentoring"><div class="d"></div><div class="m"></div></div>
                   <div class="pi"><h3>Mentoring Kelompok</h3><p>Minggu · 16.00–17.30 WIB · Menyesuaikan kelompok</p></div>
                   <span class="chip teal">Terjadwal</span>
                 </div>
@@ -2005,19 +2044,19 @@
               <div class="sec-row"><h3 class="sec-title">Riwayat Kehadiran</h3></div>
               <div class="card" style="padding:4px 16px">
                 <div class="presensi-item">
-                  <div class="pi"><h3>Dirosah Islamiyyah</h3><p>Kamis, 3 Des 2026 · tercatat 19.28 WIB</p></div>
+                  <div class="pi"><h3>Dirosah Islamiyyah</h3><p id="history-dirosah"></p></div>
                   <span class="chip green">Hadir</span>
                 </div>
                 <div class="presensi-item">
-                  <div class="pi"><h3>Kajian Pekanan</h3><p>Sabtu, 28 Nov 2026 · tercatat 08.57 WIB</p></div>
+                  <div class="pi"><h3>Kajian Pekanan</h3><p id="history-kajian"></p></div>
                   <span class="chip green">Hadir</span>
                 </div>
                 <div class="presensi-item">
-                  <div class="pi"><h3>Mentoring Kelompok</h3><p>Minggu, 22 Nov 2026 · izin: acara keluarga</p></div>
+                  <div class="pi"><h3>Mentoring Kelompok</h3><p id="history-mentoring"></p></div>
                   <span class="chip amber">Izin</span>
                 </div>
                 <div class="presensi-item">
-                  <div class="pi"><h3>Dirosah Islamiyyah</h3><p>Kamis, 19 Nov 2026 · tercatat 19.31 WIB</p></div>
+                  <div class="pi"><h3>Dirosah Islamiyyah</h3><p id="history-dirosah-sebelumnya"></p></div>
                   <span class="chip green">Hadir</span>
                 </div>
               </div>
@@ -2028,7 +2067,7 @@
             <section class="screen" id="scr-perasaan" aria-label="Cek perasaan harian">
               <div class="page-head">
                 <h2>Cek Perasaan</h2>
-                <p>Senin, 7 Desember 2026 · Bagaimana kabarmu hari ini? Jawabanmu hanya untukmu.</p>
+                <p id="perasaan-date">Bagaimana kabarmu hari ini? Jawabanmu hanya untukmu.</p>
               </div>
 
               <div class="sec-row"><h3 class="sec-title">Perasaanmu secara umum</h3></div>
@@ -2079,14 +2118,14 @@
 
               <div class="sec-row"><h3 class="sec-title">Pola 7 Hari Terakhir</h3></div>
               <div class="card">
-                <div class="week-chart" aria-label="Grafik perasaan 7 hari terakhir">
-                  <div class="wc"><div class="bar" style="height:62%"></div><span class="wl">Sel</span></div>
-                  <div class="wc"><div class="bar mid" style="height:44%"></div><span class="wl">Rab</span></div>
-                  <div class="wc"><div class="bar" style="height:70%"></div><span class="wl">Kam</span></div>
-                  <div class="wc"><div class="bar" style="height:82%"></div><span class="wl">Jum</span></div>
-                  <div class="wc"><div class="bar low" style="height:28%"></div><span class="wl">Sab</span></div>
-                  <div class="wc"><div class="bar mid" style="height:50%"></div><span class="wl">Min</span></div>
-                  <div class="wc"><div class="bar" style="height:66%"></div><span class="wl">Sen</span></div>
+                <div class="week-chart" id="feel-week-chart" aria-label="Grafik perasaan 7 hari terakhir">
+                  <div class="wc"><div class="bar" style="height:62%"></div><span class="wl"></span></div>
+                  <div class="wc"><div class="bar mid" style="height:44%"></div><span class="wl"></span></div>
+                  <div class="wc"><div class="bar" style="height:70%"></div><span class="wl"></span></div>
+                  <div class="wc"><div class="bar" style="height:82%"></div><span class="wl"></span></div>
+                  <div class="wc"><div class="bar low" style="height:28%"></div><span class="wl"></span></div>
+                  <div class="wc"><div class="bar mid" style="height:50%"></div><span class="wl"></span></div>
+                  <div class="wc"><div class="bar" style="height:66%"></div><span class="wl"></span></div>
                 </div>
                 <p class="small muted" style="margin-top:12px">Akhir pekan cenderung lebih berat. Hari-hari dengan habits lengkap biasanya terasa lebih baik.</p>
               </div>
@@ -2241,19 +2280,19 @@
               <div class="sec-row"><h3 class="sec-title">Jadwal Pekan Ini</h3></div>
               <div class="card" style="padding:4px 16px">
                 <div class="sched">
-                  <div class="date-box"><div class="d">10</div><div class="m">Des</div></div>
+                  <div class="date-box" data-schedule-date="dirosah"><div class="d"></div><div class="m"></div></div>
                   <div class="si"><h3>Dirosah Islamiyyah</h3><p>Kamis · 19.30–21.00 · Sekretariat KALAM</p></div>
                 </div>
                 <div class="sched">
-                  <div class="date-box"><div class="d">12</div><div class="m">Des</div></div>
+                  <div class="date-box" data-schedule-date="kajian"><div class="d"></div><div class="m"></div></div>
                   <div class="si"><h3>Kajian Pekanan</h3><p>Sabtu · 09.00–11.00 · Aula kampus</p></div>
                 </div>
                 <div class="sched">
-                  <div class="date-box"><div class="d">13</div><div class="m">Des</div></div>
+                  <div class="date-box" data-schedule-date="mentoring"><div class="d"></div><div class="m"></div></div>
                   <div class="si"><h3>Mentoring Kelompok</h3><p>Minggu · 16.00–17.30 · Menyesuaikan kelompok</p></div>
                 </div>
                 <div class="sched">
-                  <div class="date-box"><div class="d">14</div><div class="m">Des</div></div>
+                  <div class="date-box" data-schedule-date="syuro"><div class="d"></div><div class="m"></div></div>
                   <div class="si"><h3>Syuro Pengurus</h3><p>Senin · 20.00–21.30 · Sekretariat KALAM</p></div>
                 </div>
               </div>
@@ -2651,8 +2690,98 @@
           toast('Di versi asli, ini membuka website-kalam.vercel.app');
         });
 
+        /* ---------- Tanggal berjalan mengikuti jam perangkat ----------
+           Hari ini dihitung dari jam perangkat saat halaman dibuka, bukan
+           tanggal contoh yang ditulis tetap. Jadwal pekanan dihitung dari
+           Kamis terdekat, riwayat dari pekan-pekan sebelumnya, supaya
+           nama hari dan tanggalnya selalu cocok. */
+        var NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        var NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        var BULAN_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var hariIni = new Date();
+        hariIni.setHours(0, 0, 0, 0);
+        function geserHari(dasar, jumlah) {
+          var d = new Date(dasar);
+          d.setDate(d.getDate() + jumlah);
+          return d;
+        }
+        function tanggalPanjang(d) {
+          return NAMA_HARI[d.getDay()] + ', ' + d.getDate() + ' ' + NAMA_BULAN[d.getMonth()] + ' ' + d.getFullYear();
+        }
+        function tanggalPendek(d) {
+          return d.getDate() + ' ' + BULAN_SINGKAT[d.getMonth()] + ' ' + d.getFullYear();
+        }
+        (function pasangTanggal() {
+          document.getElementById('beranda-date').textContent = tanggalPanjang(hariIni);
+          document.getElementById('habits-date').textContent =
+            tanggalPanjang(hariIni) + ' · Centang yang sudah kamu kerjakan hari ini.';
+          document.getElementById('perasaan-date').textContent =
+            tanggalPanjang(hariIni) + ' · Bagaimana kabarmu hari ini? Jawabanmu hanya untukmu.';
+
+          document.querySelectorAll('#habit-week-strip .day-dot').forEach(function (dot, i) {
+            var d = geserHari(hariIni, i - 5);
+            dot.querySelector('.dl').textContent = HARI_SINGKAT[d.getDay()];
+            dot.querySelector('.dc').textContent = d.getDate();
+            if (i === 5) dot.setAttribute('aria-label', 'Hari ini, ' + tanggalPanjang(d));
+          });
+          document.querySelectorAll('#feel-week-chart .wl').forEach(function (label, i) {
+            label.textContent = HARI_SINGKAT[geserHari(hariIni, i - 6).getDay()];
+          });
+
+          var keKamis = (4 - hariIni.getDay() + 7) % 7;
+          var tglDirosah = geserHari(hariIni, keKamis);
+          var jadwal = {
+            dirosah: tglDirosah,
+            kajian: geserHari(tglDirosah, 2),
+            mentoring: geserHari(tglDirosah, 3),
+            syuro: geserHari(tglDirosah, 4)
+          };
+          document.getElementById('presensi-dirosah-date').textContent = tanggalPanjang(tglDirosah);
+          document.querySelectorAll('[data-schedule-date]').forEach(function (box) {
+            var d = jadwal[box.getAttribute('data-schedule-date')];
+            if (!d) return;
+            box.querySelector('.d').textContent = d.getDate();
+            box.querySelector('.m').textContent = BULAN_SINGKAT[d.getMonth()];
+          });
+
+          var dirosahLalu = geserHari(tglDirosah, -7);
+          var kajianLalu = geserHari(dirosahLalu, -5);
+          var mentoringLalu = geserHari(kajianLalu, -6);
+          var dirosahSebelumnya = geserHari(mentoringLalu, -3);
+          function barisRiwayat(id, d, keterangan) {
+            document.getElementById(id).textContent =
+              NAMA_HARI[d.getDay()] + ', ' + tanggalPendek(d) + ' · ' + keterangan;
+          }
+          barisRiwayat('history-dirosah', dirosahLalu, 'tercatat 19.28 WIB');
+          barisRiwayat('history-kajian', kajianLalu, 'tercatat 08.57 WIB');
+          barisRiwayat('history-mentoring', mentoringLalu, 'izin: acara keluarga');
+          barisRiwayat('history-dirosah-sebelumnya', dirosahSebelumnya, 'tercatat 19.31 WIB');
+        })();
+
         /* ---------- Habits ---------- */
         var habitBtns = document.querySelectorAll('[data-habit]');
+        var btnSubmitProgres = document.getElementById('btn-submit-progres');
+        var labelSubmitProgres = document.getElementById('btn-submit-progres-label');
+        var catatanSubmitProgres = document.getElementById('habit-submit-note');
+        var hasilSubmitProgres = document.getElementById('habit-submit-result');
+        var potretDisubmit = null;
+        var ringkasanProgres = '';
+        function potretHabits() {
+          var bagian = [];
+          habitBtns.forEach(function (b) { bagian.push(b.classList.contains('done') ? '1' : '0'); });
+          return bagian.join('');
+        }
+        function perbaruiTombolSubmit() {
+          if (potretDisubmit === null || potretHabits() === potretDisubmit) return;
+          potretDisubmit = null;
+          ringkasanProgres = '';
+          btnSubmitProgres.disabled = false;
+          btnSubmitProgres.classList.remove('submitted');
+          labelSubmitProgres.textContent = 'Submit ulang progres hari ini';
+          hasilSubmitProgres.classList.remove('show');
+          catatanSubmitProgres.textContent = 'Centangmu berubah — submit ulang untuk memperbarui ringkasan di sesi ini.';
+        }
         function refreshHabits() {
           var total = habitBtns.length, done = 0;
           habitBtns.forEach(function (b) { if (b.classList.contains('done')) done++; });
@@ -2677,12 +2806,13 @@
             chip.textContent = isDone ? 'Selesai' : 'Belum';
             chip.className = 'chip ' + (isDone ? 'green' : 'amber');
           });
+          perbaruiTombolSubmit();
         }
         habitBtns.forEach(function (b) {
           b.addEventListener('click', function () {
             b.classList.toggle('done');
             refreshHabits();
-            if (b.classList.contains('done')) toast('Tercatat. Barakallahu fiik!');
+            if (b.classList.contains('done')) toast('Ditandai selesai. Barakallahu fiik!');
           });
         });
         document.querySelectorAll('[data-mini]').forEach(function (row) {
@@ -2695,6 +2825,52 @@
           });
         });
         refreshHabits();
+
+        /* Submit progres: prototipe statis ini tidak punya akun atau
+           server, jadi submit hanya merangkum centang di sesi ini.
+           Ringkasannya bisa disalin atau diunduh untuk disimpan sendiri. */
+        btnSubmitProgres.addEventListener('click', function () {
+          var selesai = [], belum = [];
+          habitBtns.forEach(function (b) {
+            var nama = b.querySelector('.ht h3').textContent.trim();
+            (b.classList.contains('done') ? selesai : belum).push(nama);
+          });
+          var total = habitBtns.length;
+          var ringkas = tanggalPanjang(hariIni) + ' · ' + selesai.length + ' dari ' + total +
+            ' habits selesai · Streak 12 hari';
+          document.getElementById('habit-submit-summary').textContent = ringkas;
+          document.getElementById('habit-submit-detail').textContent = belum.length
+            ? 'Selesai: ' + (selesai.join(', ') || 'belum ada') + '. Belum: ' + belum.join(', ') + '.'
+            : 'Masya Allah, semua habits hari ini selesai: ' + selesai.join(', ') + '.';
+          ringkasanProgres = [
+            'Progres Habits — ' + tanggalPanjang(hariIni),
+            selesai.length + ' dari ' + total + ' habits selesai',
+            'Streak: 12 hari',
+            '',
+            'Selesai:',
+            selesai.length ? selesai.map(function (n) { return '- ' + n; }).join('\n') : '- Belum ada',
+            '',
+            'Belum:',
+            belum.length ? belum.map(function (n) { return '- ' + n; }).join('\n') : '- Tidak ada'
+          ].join('\n');
+          potretDisubmit = potretHabits();
+          btnSubmitProgres.disabled = true;
+          btnSubmitProgres.classList.add('submitted');
+          labelSubmitProgres.textContent = 'Sudah disubmit di sesi ini';
+          catatanSubmitProgres.textContent = 'Kalau centangmu berubah, tombol ini aktif lagi untuk submit ulang.';
+          hasilSubmitProgres.classList.add('show');
+          toast('Progres hari ini terangkum di sesi ini');
+        });
+        document.getElementById('btn-copy-progres').addEventListener('click', function () {
+          if (ringkasanProgres) salinTeks(ringkasanProgres, 'Ringkasan progres tersalin');
+        });
+        document.getElementById('btn-download-progres').addEventListener('click', function () {
+          if (!ringkasanProgres) return;
+          var nama = 'progres-habits-' + hariIni.getFullYear() + '-' +
+            String(hariIni.getMonth() + 1).padStart(2, '0') + '-' +
+            String(hariIni.getDate()).padStart(2, '0') + '.txt';
+          unduhTeks(nama, ringkasanProgres);
+        });
 
         /* ---------- Presensi ---------- */
         var btnPresensi = document.getElementById('btn-presensi');
@@ -3172,7 +3348,7 @@
           btn.setAttribute('data-borrow', buku.id);
           if (pinjaman.indexOf(buku.id) !== -1) {
             chip.className = 'chip amber';
-            chip.textContent = 'Kamu pinjam \u00b7 kembali 21 Des';
+            chip.textContent = 'Kamu pinjam \u00b7 kembali ' + geserHari(hariIni, 14).getDate() + ' ' + BULAN_SINGKAT[geserHari(hariIni, 14).getMonth()];
             btn.className = 'btn-done';
             btn.textContent = 'Sedang dipinjam';
             btn.disabled = true;
@@ -3232,7 +3408,7 @@
             var h = document.createElement('h3');
             h.textContent = buku.judul;
             var p = document.createElement('p');
-            p.textContent = 'Dipinjam 7 Des 2026 \u00b7 kembali paling lambat 21 Des 2026';
+            p.textContent = 'Dipinjam ' + tanggalPendek(hariIni) + ' \u00b7 kembali paling lambat ' + tanggalPendek(geserHari(hariIni, 14));
             pi.appendChild(h);
             pi.appendChild(p);
             var chip = document.createElement('span');
