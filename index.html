@@ -4499,9 +4499,10 @@ function tampilAuth(mode){
     <input id="ka-sandi" type="password" placeholder="Kata sandi" autocomplete="${daftar?'new-password':'current-password'}">
     <div class="pesan" id="ka-pesan"></div>
     <button id="ka-kirim">${daftar?'Daftar':'Masuk'}</button>
-    <button class="tautan" id="ka-ganti">${daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</button>
+    <button class="tautan" id="ka-lihat" style="color:#9a7b1e">Lihat-lihat dulu tanpa masuk</button><button class="tautan" id="ka-ganti">${daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</button>
   </div></div>`);
   document.body.appendChild(o);
+  o.querySelector('#ka-lihat').onclick=()=>o.remove();
   o.querySelector('#ka-ganti').onclick=()=>tampilAuth(daftar?'masuk':'daftar');
   o.querySelector('#ka-kirim').onclick=async()=>{
     const pesan=o.querySelector('#ka-pesan');pesan.textContent='Sebentar ya…';
