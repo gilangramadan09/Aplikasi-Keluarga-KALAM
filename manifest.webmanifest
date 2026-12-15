@@ -1,0 +1,19 @@
+{
+  "name": "Aplikasi Keluarga KALAM",
+  "short_name": "Keluarga KALAM",
+  "description": "Aplikasi anggota LDK KALAM UPI: habits, belajar mandiri, perasaan, perpustakaan, jadwal.",
+  "lang": "id",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#faf8f2",
+  "theme_color": "#194350",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
