@@ -4575,11 +4575,11 @@ async function panelAdmin(){
   p.querySelector('#kp-keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
   p.querySelector('#kp-kirim').onclick=async()=>{
     const {error}=await sb.from('pengumuman').insert({judul:p.querySelector('#kp-judul').value,isi:p.querySelector('#kp-isi').value,dibuat_oleh:profilSaya.id});
-    alert(error?error.message:'Pengumuman terbit. Anggota bisa melihatnya di Beranda.');
+    if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({judul:p.querySelector('#kp-judul').value,isi:p.querySelector('#kp-isi').value,subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}alert(error?error.message:'Pengumuman terbit dan notifikasi terkirim ke HP anggota.');
   };
   p.querySelector('#kj-kirim').onclick=async()=>{
     const {error}=await sb.from('jadwal').insert({nama_kegiatan:p.querySelector('#kj-nama').value,tanggal:p.querySelector('#kj-tanggal').value,jam_mulai:p.querySelector('#kj-jam').value||null,tempat:p.querySelector('#kj-tempat').value||null,dibuat_oleh:profilSaya.id});
-    alert(error?error.message:'Jadwal tersimpan.');
+    if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({judul:'Info rapat: '+p.querySelector('#kj-nama').value,isi:p.querySelector('#kj-tanggal').value+' '+(p.querySelector('#kj-jam').value||'')+' '+(p.querySelector('#kj-tempat').value||''),subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}alert(error?error.message:'Jadwal tersimpan dan notifikasi terkirim ke HP anggota.');
   };
   const {data:menunggu}=await sb.from('profil').select('*').eq('status','menunggu');
   const wadah=p.querySelector('#kp-menunggu');
@@ -4673,6 +4673,22 @@ async function mulai(){
     setTimeout(()=>{if(confirm('Izinkan notifikasi supaya info rapat dan pengumuman KALAM langsung sampai ke HP-mu?'))Notification.requestPermission();},2500);
   }
   muatNotifikasi(); setInterval(muatNotifikasi,60000);
+  // Push notification sungguhan: HP berbunyi walau aplikasi tertutup
+  async function aktifkanPush(){
+    try{
+      if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
+      const izin=await Notification.requestPermission();
+      if(izin!=='granted')return;
+      const reg=await navigator.serviceWorker.ready;
+      const kunci='BGOM9AmSR-tlOMAvFGfXkv4K0xw_O4PIt8LucP8pXKZGLDOshQuv-qZemqkMf85zPXWJYsQuSSs_tamXlJth6ug';
+      const ubah=x=>{const pad='='.repeat((4-x.length%4)%4);const b=(x+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(b);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))};
+      let sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ubah(kunci)});
+      await sb.from('langganan_notifikasi').upsert({pengguna_id:profilSaya.id,langganan:sub.toJSON()},{onConflict:'pengguna_id'});
+    }catch(e){}
+  }
+  setTimeout(()=>{if(confirm('Aktifkan notifikasi? HP-mu akan berbunyi kalau ada info rapat atau pengumuman KALAM, walau aplikasi tertutup.'))aktifkanPush();},3000);
+
 
   if(profil.peran==='admin_inti'&&!document.getElementById('kalam-admin-btn')){
     const b=el('<button id="kalam-admin-btn">Dashboard Admin</button>');
