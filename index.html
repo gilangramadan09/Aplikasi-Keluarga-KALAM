@@ -2692,6 +2692,7 @@
                   <span class="mt">Semua 13 Halaman<small>Semua halaman aplikasi, dari masuk sampai peta alurnya</small></span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
+                <button class="menu-item" type="button" data-goto="pelatih-dakwah"><span class="mt">Pelatih Dakwah<small>Latihan menjawab pertanyaan berdasarkan kitab referensi</small></span></button>
                 <a class="menu-item" id="btn-web" href="https://website-kalam.vercel.app" target="_blank" rel="noopener noreferrer">
                   <span class="mi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg></span>
                   <span class="mt">Buka Website KALAM<small>website-kalam.vercel.app</small></span>
@@ -2705,7 +2706,16 @@
               <p class="small muted" style="text-align:center; margin-top:18px">Aplikasi Keluarga KALAM</p>
             </section>
 
-            <!-- ============ PROFIL ============ -->
+            <!-- ============ PELATIH DAKWAH ============ -->
+<section class="screen" id="scr-pelatih-dakwah" aria-label="Pelatih Dakwah">
+<div class="page-head"><button class="link-btn" type="button" data-goto="lainnya" style="padding-left:0">← Kembali</button><h2 style="margin-top:6px">Pelatih Dakwah</h2><p>Kita latihan bareng cara menjawab pertanyaan orang lain, berdasarkan kitab-kitab referensi kita.</p></div>
+<div class="card" style="margin-top:12px"><label><strong>Pertanyaan yang kamu terima</strong></label>
+<textarea id="pd-q" rows="3" style="width:100%;margin-top:8px" placeholder="Contoh: Kalau semua sudah ditentukan Allah, buat apa berusaha?"></textarea>
+<button class="btn" type="button" id="pd-btn" style="margin-top:10px">Latih aku menjawab</button>
+<p class="small muted">8 kitab referensi · disebut kitab dan halamannya · tidak mengarang</p></div>
+<div class="card" id="pd-hasil" style="margin-top:12px"><p>Tulis pertanyaannya, nanti kubantu susun cara menjawabnya pelan-pelan ya.</p></div>
+</section>
+<!-- ============ PROFIL ============ -->
             <section class="screen" id="scr-profil" aria-label="Profil saya">
               <div class="page-head">
                 <button class="link-btn" type="button" data-goto="lainnya" style="padding-left:0">← Kembali</button>
@@ -2936,6 +2946,7 @@
           { key: 'perpus', route: 'perpustakaan', title: 'Perpustakaan', number: 8 },
           { key: 'jadwal', route: 'jadwal-pengumuman', title: 'Jadwal & Pengumuman', number: 9 },
           { key: 'presensi', route: 'presensi', title: 'Presensi Rutinan', number: 10 },
+          { key: 'pelatih-dakwah', route: 'pelatih-dakwah', title: 'Pelatih Dakwah', number: 14 },
           { key: 'lainnya', route: 'lainnya', title: 'Lainnya', number: 11 },
           { key: 'profil', route: 'profil', title: 'Profil Saya', number: 12 },
           { key: 'alur', route: 'peta-alur', title: 'Peta Alur Aplikasi', number: 13 }
@@ -4669,8 +4680,8 @@ async function mulai(){
       new Notification('Kabar Keluarga KALAM',{body:items[0].judul});
     }
   }
-  if('Notification' in window&&Notification.permission==='default'){
-    setTimeout(()=>{if(confirm('Izinkan notifikasi supaya info rapat dan pengumuman KALAM langsung sampai ke HP-mu?'))Notification.requestPermission();},2500);
+  if('Notification' in window&&Notification.permission==='default'&&!localStorage.getItem('kalam-notif-ditanya')){
+    setTimeout(()=>{localStorage.setItem('kalam-notif-ditanya','1');if(confirm('Izinkan notifikasi supaya info rapat dan pengumuman KALAM langsung sampai ke HP-mu?'))Notification.requestPermission();},2500);
   }
   muatNotifikasi(); setInterval(muatNotifikasi,60000);
   // Push notification sungguhan: HP berbunyi walau aplikasi tertutup
@@ -4715,6 +4726,17 @@ async function mulai(){
   },true);
 mulai();
 })();
+</script>
+<!-- redeploy notifikasi 2 --><script>
+(function(){var data=[
+{k:['qadar','qadla','takdir','berusaha','nasib'],inti:'Qadla dan qadar bukan alasan berhenti berusaha. Manusia bebas memilih perbuatannya dan akan dimintai pertanggungjawaban atas pilihannya.',dalil:'Nizham Al-Islam, bab Qadla dan Qadar, halaman 27-42. Bedakan perbuatan yang menguasai manusia dengan perbuatan yang dikuasai manusia. Iradah Allah tidak sama dengan paksaan.',kalimat:'Allah tahu apa yang akan kita pilih, tapi yang memilih tetap kita. Karena itu kita berusaha sebaik-baiknya, lalu bertawakal.',latihan:'Coba jawab: berarti orang yang berbuat jahat sudah ditakdirkan jahat dong?'},
+{k:['khilafah','negara islam','pemerintahan'],inti:'Khilafah adalah kepemimpinan umum bagi seluruh kaum muslimin untuk menerapkan syariat Islam dan mengemban dakwah ke seluruh dunia.',dalil:'Daulah Islam dan Konsepsi Politik Hizbut Tahrir. Jelaskan definisinya, lalu dalil kewajibannya, baru jawab keraguan lawan bicara.',kalimat:'Khilafah itu bukan sekadar negara, tapi kepemimpinan yang menerapkan Islam secara menyeluruh dan mengemban dakwahnya.',latihan:'Coba jawab: bukankah yang penting syariatnya diterapkan, tidak harus khilafah?'},
+{k:['kaffah','sebagian','aqidah','syariah'],inti:'Islam adalah akidah dan syariah yang sempurna, wajib diambil seluruhnya, bukan sebagian-sebagian.',dalil:'Bahan Bacaan Seputar Islam Kaffah, bab Islam: Aqidah dan Syariah, halaman 14; keterikatan pada hukum syara halaman 36.',kalimat:'Kalau kita yakin Islam dari Allah, tentu kita ambil semuanya, bukan hanya yang cocok dengan selera kita.',latihan:'Coba jawab: kenapa tidak ambil yang baiknya saja dari Islam?'},
+{k:['pergaulan','pacaran','wanita','laki-laki'],inti:'Sistem pergaulan Islam mengatur interaksi laki-laki dan perempuan untuk menjaga kehormatan dan ketakwaan.',dalil:'Sistem Pergaulan Islam (Nizham Al-Ijtima\'i). Mulai dari pandangan Islam tentang laki-laki dan perempuan, lalu aturan interaksinya.',kalimat:'Islam mengatur pergaulan bukan untuk mengekang, tapi untuk menjaga kehormatan kita semua.',latihan:'Coba jawab: bukankah pacaran itu wajar asal tidak berlebihan?'}
+];
+document.addEventListener('click',function(e){if(e.target.id!=='pd-btn')return;var q=document.getElementById('pd-q').value.toLowerCase();var d=data.find(function(x){return x.k.some(function(k){return q.indexOf(k)>-1})});var h=document.getElementById('pd-hasil');
+if(!d){h.innerHTML='<h3>Belum ada referensinya</h3><p>Maaf ya, pertanyaan ini belum ada di kitab referensi kita. Lebih baik tanyakan dulu ke pengurus, jangan dijawab dengan karangan sendiri.</p>';return;}
+h.innerHTML='<h3>Inti jawaban</h3><p>'+d.inti+'</p><h3>Dalil dan argumen dari kitab</h3><p>'+d.dalil+'</p><h3>Urutan menyampaikan</h3><p>Pembuka lembut, pertanyaan balik, penjelasan, lalu penutup yang mengajak berpikir.</p><h3>Contoh kalimat siap ucap</h3><p>"'+d.kalimat+'"</p><h3>Yang perlu dihindari</h3><p>Nada menghakimi, takfir, dan debat kusir.</p><h3>Latihan untukmu</h3><p>'+d.latihan+'</p>';});})();
 </script>
 </body>
 </html>
