@@ -4644,6 +4644,36 @@ async function mulai(){
     if(x.children.length===0&&x.textContent.trim()==='Gilang Ramadan'&&profil.nama)x.textContent=profil.nama;
   });
   muatPengumuman();
+  // Notifikasi kabar rapat & pengumuman
+  async function muatNotifikasi(){
+    const [{data:peng},{data:jad}]=await Promise.all([
+      sb.from('pengumuman').select('*').order('dibuat_pada',{ascending:false}).limit(10),
+      sb.from('jadwal').select('*').gte('tanggal',new Date().toISOString().slice(0,10)).order('tanggal').limit(10)]);
+    const items=[...(peng||[]).map(x=>({judul:x.judul,isi:x.isi,waktu:x.dibuat_pada,jenis:'Pengumuman'})),
+                 ...(jad||[]).map(x=>({judul:'Rapat / kegiatan: '+x.nama_kegiatan,isi:x.tanggal+' '+(x.jam_mulai||'')+' '+(x.tempat||''),waktu:x.dibuat_pada,jenis:'Jadwal'}))]
+                 .sort((a,b)=>new Date(b.waktu)-new Date(a.waktu));
+    const terakhir=localStorage.getItem('kalam-notif-terakhir')||'';
+    const baru=items.filter(x=>x.waktu>terakhir).length;
+    let tombol=document.getElementById('kalam-notif-btn');
+    if(!tombol){tombol=el('<button id="kalam-notif-btn" style="position:fixed;right:16px;bottom:160px;z-index:9998;background:#194350;color:#fff;border:0;border-radius:999px;padding:13px 18px;font:inherit;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.22);cursor:pointer">Notifikasi</button>');document.body.appendChild(tombol);}
+    tombol.textContent=baru?('Notifikasi · '+baru+' baru'):'Notifikasi';
+    tombol.onclick=()=>{
+      localStorage.setItem('kalam-notif-terakhir',new Date().toISOString());
+      tombol.textContent='Notifikasi';
+      const p=el(`<div id="kalam-panel"><div class="lembar"><h3 style="margin-top:0">Kabar untukmu</h3>
+        ${items.length?items.map(x=>`<div class="baris"><b>${x.judul}</b><br><span class="kecil">${x.jenis} · ${x.isi}</span></div>`).join(''):'<div class="baris">Belum ada kabar baru. Nanti pengumuman dan info rapat dari pengurus muncul di sini.</div>'}
+        <button onclick="document.getElementById('kalam-panel').remove()" style="background:#dff0dd;color:#194350;margin-top:10px">Tutup</button></div></div>`);
+      document.body.appendChild(p);
+    };
+    if(baru&&'Notification' in window&&Notification.permission==='granted'){
+      new Notification('Kabar Keluarga KALAM',{body:items[0].judul});
+    }
+  }
+  if('Notification' in window&&Notification.permission==='default'){
+    setTimeout(()=>{if(confirm('Izinkan notifikasi supaya info rapat dan pengumuman KALAM langsung sampai ke HP-mu?'))Notification.requestPermission();},2500);
+  }
+  muatNotifikasi(); setInterval(muatNotifikasi,60000);
+
   if(profil.peran==='admin_inti'&&!document.getElementById('kalam-admin-btn')){
     const b=el('<button id="kalam-admin-btn">Dashboard Admin</button>');
     b.onclick=panelAdmin;document.body.appendChild(b);
