@@ -4559,7 +4559,14 @@ async function panelAdmin(){
     <input id="kj-jam" type="time"><input id="kj-tempat" placeholder="Tempat">
     <button id="kj-kirim">Simpan jadwal</button>
     <h3>Akun menunggu persetujuan</h3><div id="kp-menunggu">Memuat…</div>
-    <h3>Rekap progres habits terbaru</h3><div id="kp-rekap">Memuat…</div>
+    
+    <h3>Ringkasan</h3><div id="kp-ringkas">Memuat…</div>
+    <h3>Semua anggota</h3><div id="kp-anggota">Memuat…</div>
+    <h3>Pengumuman terbit</h3><div id="kp-pengumuman">Memuat…</div>
+    <h3>Jadwal tersimpan</h3><div id="kp-jadwal">Memuat…</div>
+    <h3>Peminjaman buku</h3><div id="kp-pinjam">Memuat…</div>
+    <h3>Presensi terbaru</h3><div id="kp-presensi">Memuat…</div>
+<h3>Rekap progres habits terbaru</h3><div id="kp-rekap">Memuat…</div>
     <button id="kp-tutup" style="background:#e9e1cd;color:#194350;margin-top:16px">Tutup</button>
     <button id="kp-keluar" style="background:#f3ddd6;color:#9a3b2e">Keluar akun</button>
   </div></div>`);
@@ -4587,6 +4594,35 @@ async function panelAdmin(){
     };
     wadah.appendChild(b);
   });
+
+  const [{data:semua},{data:peng},{data:jad},{data:pin},{data:pres}]=await Promise.all([
+    sb.from('profil').select('*').order('dibuat_pada'),
+    sb.from('pengumuman').select('*').order('dibuat_pada',{ascending:false}),
+    sb.from('jadwal').select('*').order('tanggal'),
+    sb.from('peminjaman_buku').select('*,profil(nama)').order('dibuat_pada',{ascending:false}),
+    sb.from('presensi').select('*,profil(nama)').order('dibuat_pada',{ascending:false}).limit(20)]);
+  const hariIni=new Date().toISOString().slice(0,10);
+  const {data:progresHariIni}=await sb.from('progres_habits').select('id').eq('tanggal',hariIni);
+  p.querySelector('#kp-ringkas').innerHTML=`<div class="baris"><b>${(semua||[]).filter(u=>u.status==='disetujui').length}</b> anggota aktif · <b>${(semua||[]).filter(u=>u.status==='menunggu').length}</b> menunggu persetujuan · <b>${(progresHariIni||[]).length}</b> progres habits masuk hari ini</div>`;
+  const wa=p.querySelector('#kp-anggota');wa.innerHTML='';
+  (semua||[]).forEach(u=>{
+    const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.jabatan||''} · ${u.nim||''} · ${u.status}</span><br>
+      <select ${u.id===profilSaya.id?'disabled':''}><option value="anggota">Anggota biasa</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin inti</option></select>
+      <button ${u.id===profilSaya.id?'disabled':''}>Simpan peran</button></div>`);
+    b.querySelector('select').value=u.peran;
+    b.querySelector('button').onclick=async()=>{const {error}=await sb.from('profil').update({peran:b.querySelector('select').value,status:'disetujui'}).eq('id',u.id);alert(error?error.message:'Peran '+u.nama+' diperbarui.');panelAdmin();};
+    wa.appendChild(b);
+  });
+  const wp=p.querySelector('#kp-pengumuman');
+  wp.innerHTML=(peng||[]).length?'':'<div class="baris">Belum ada pengumuman.</div>';
+  (peng||[]).forEach(x=>{const b=el(`<div class="baris"><b>${x.judul}</b><br><span class="kecil">${x.isi}</span><br><button>Hapus</button></div>`);
+    b.querySelector('button').onclick=async()=>{if(!confirm('Hapus pengumuman ini?'))return;await sb.from('pengumuman').delete().eq('id',x.id);panelAdmin();};wp.appendChild(b);});
+  const wj=p.querySelector('#kp-jadwal');
+  wj.innerHTML=(jad||[]).length?'':'<div class="baris">Belum ada jadwal.</div>';
+  (jad||[]).forEach(x=>{const b=el(`<div class="baris"><b>${x.nama_kegiatan}</b><br><span class="kecil">${x.tanggal} ${x.jam_mulai||''} ${x.tempat||''}</span><br><button>Hapus</button></div>`);
+    b.querySelector('button').onclick=async()=>{if(!confirm('Hapus jadwal ini?'))return;await sb.from('jadwal').delete().eq('id',x.id);panelAdmin();};wj.appendChild(b);});
+  p.querySelector('#kp-pinjam').innerHTML=(pin||[]).length?pin.map(x=>`<div class="baris"><b>${x.judul_buku}</b><br><span class="kecil">Dipinjam ${x.profil?x.profil.nama:'anggota'} sejak ${x.tanggal_pinjam} · ${x.status}</span></div>`).join(''):'<div class="baris">Belum ada peminjaman tercatat.</div>';
+  p.querySelector('#kp-presensi').innerHTML=(pres||[]).length?pres.map(x=>`<div class="baris"><b>${x.profil?x.profil.nama:'Anggota'}</b> · ${x.kegiatan}<br><span class="kecil">${x.tanggal} · ${x.status}</span></div>`).join(''):'<div class="baris">Belum ada presensi tercatat.</div>';
   const {data:rekap}=await sb.from('progres_habits').select('tanggal,habits_selesai,total,profil(nama)').order('dikirim_pada',{ascending:false}).limit(20);
   p.querySelector('#kp-rekap').innerHTML=rekap&&rekap.length?rekap.map(r=>`<div class="baris"><b>${r.profil?r.profil.nama:'Anggota'}</b> · ${r.tanggal}<br><span class="kecil">${(r.habits_selesai||[]).length} dari ${r.total} habits selesai</span></div>`).join(''):'<div class="baris">Belum ada progres yang terkirim.</div>';
 }
