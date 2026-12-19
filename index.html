@@ -4673,15 +4673,16 @@ async function mulai(){
       tombol.textContent='Notifikasi';
       const p=el(`<div id="kalam-panel"><div class="lembar"><h3 style="margin-top:0">Kabar untukmu</h3>
         ${items.length?items.map(x=>`<div class="baris"><b>${x.judul}</b><br><span class="kecil">${x.jenis} · ${x.isi}</span></div>`).join(''):'<div class="baris">Belum ada kabar baru. Nanti pengumuman dan info rapat dari pengurus muncul di sini.</div>'}
+        ${('Notification' in window&&Notification.permission==='default')?'<button id="kalam-notif-aktifkan" style="margin-top:10px">Aktifkan notifikasi di HP ini</button>':''}
+        ${('Notification' in window&&Notification.permission==='denied')?'<div class="baris"><span class="kecil">Notifikasi untuk aplikasi ini sedang dimatikan di pengaturan HP. Kalau nanti mau mengaktifkannya, ubah dari pengaturan aplikasi di HP ya.</span></div>':''}
         <button onclick="document.getElementById('kalam-panel').remove()" style="background:#dff0dd;color:#194350;margin-top:10px">Tutup</button></div></div>`);
       document.body.appendChild(p);
+      const btnAktif=p.querySelector('#kalam-notif-aktifkan');
+      if(btnAktif)btnAktif.onclick=async()=>{localStorage.setItem('kalam-notif-ditanya','1');await aktifkanPush();p.remove();};
     };
     if(baru&&'Notification' in window&&Notification.permission==='granted'){
       new Notification('Kabar Keluarga KALAM',{body:items[0].judul});
     }
-  }
-  if('Notification' in window&&Notification.permission==='default'&&!localStorage.getItem('kalam-notif-ditanya')){
-    setTimeout(()=>{localStorage.setItem('kalam-notif-ditanya','1');if(confirm('Izinkan notifikasi supaya info rapat dan pengumuman KALAM langsung sampai ke HP-mu?'))Notification.requestPermission();},2500);
   }
   muatNotifikasi(); setInterval(muatNotifikasi,60000);
   // Push notification sungguhan: HP berbunyi walau aplikasi tertutup
@@ -4698,7 +4699,18 @@ async function mulai(){
       await sb.from('langganan_notifikasi').upsert({pengguna_id:profilSaya.id,langganan:sub.toJSON()},{onConflict:'pengguna_id'});
     }catch(e){}
   }
-  setTimeout(()=>{if(confirm('Aktifkan notifikasi? HP-mu akan berbunyi kalau ada info rapat atau pengumuman KALAM, walau aplikasi tertutup.'))aktifkanPush();},3000);
+  // Izin notifikasi hanya ditanyakan sekali. Jawaban apa pun diingat,
+  // jadi prompt tidak muncul lagi setiap aplikasi dibuka.
+  if('Notification' in window){
+    if(Notification.permission==='granted'){
+      aktifkanPush();
+    }else if(Notification.permission==='default'&&!localStorage.getItem('kalam-notif-ditanya')){
+      setTimeout(()=>{
+        localStorage.setItem('kalam-notif-ditanya','1');
+        if(confirm('Aktifkan notifikasi? HP-mu akan berbunyi kalau ada info rapat atau pengumuman KALAM, walau aplikasi tertutup.'))aktifkanPush();
+      },3000);
+    }
+  }
 
 
   if(profil.peran==='admin_inti'&&!document.getElementById('kalam-admin-btn')){
