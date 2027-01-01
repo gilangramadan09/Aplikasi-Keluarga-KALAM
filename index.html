@@ -2536,7 +2536,7 @@ body{background:#ffffff!important}
 
               <div class="card presensi-now" style="margin-top:14px">
                 <span class="chip gold">Berlangsung minggu ini</span>
-                <h3 style="margin-top:10px">Dirosah Islamiyyah</h3>
+                <h3 style="margin-top:10px">Dirasah Islamiyyah</h3>
                 <p><span id="presensi-dirosah-date"></span> · 19.30–21.00 WIB<br />Sekretariat KALAM, Kampus Bumi Siliwangi</p>
                 <button class="btn-gold" type="button" id="btn-presensi">Presensi — Saya Hadir</button>
               </div>
@@ -2558,7 +2558,7 @@ body{background:#ffffff!important}
               <div class="sec-row"><h3 class="sec-title">Riwayat Kehadiran</h3></div>
               <div class="card" style="padding:4px 16px">
                 <div class="presensi-item">
-                  <div class="pi"><h3>Dirosah Islamiyyah</h3><p id="history-dirosah"></p></div>
+                  <div class="pi"><h3>Dirasah Islamiyyah</h3><p id="history-dirosah"></p></div>
                   <span class="chip green">Hadir</span>
                 </div>
                 <div class="presensi-item">
@@ -2570,7 +2570,7 @@ body{background:#ffffff!important}
                   <span class="chip amber">Izin</span>
                 </div>
                 <div class="presensi-item">
-                  <div class="pi"><h3>Dirosah Islamiyyah</h3><p id="history-dirosah-sebelumnya"></p></div>
+                  <div class="pi"><h3>Dirasah Islamiyyah</h3><p id="history-dirosah-sebelumnya"></p></div>
                   <span class="chip green">Hadir</span>
                 </div>
               </div>
@@ -3653,7 +3653,7 @@ body{background:#ffffff!important}
           if (btnPresensi.classList.contains('recorded')) return;
           btnPresensi.classList.add('recorded');
           btnPresensi.textContent = 'Tercatat hadir · 19.30 WIB';
-          toast('Kehadiranmu tercatat untuk Dirosah Islamiyyah');
+          toast('Kehadiranmu tercatat untuk Dirasah Islamiyyah');
         });
 
         /* ---------- Perasaan ---------- */
@@ -4946,7 +4946,7 @@ async function panelAdmin(){
     <button id="kp-kirim">Terbitkan pengumuman</button>
     <h3>Buat jadwal</h3>
     <input id="kj-nama" placeholder="Nama kegiatan"><input id="kj-tanggal" type="date">
-    <input id="kj-jam" type="time"><input id="kj-tempat" placeholder="Tempat">
+    <input id="kj-jam" type="time"><input id="kj-jam-selesai" type="time"><input id="kj-tempat" placeholder="Tempat"><input id="kj-keterangan" placeholder="Keterangan"><input id="kj-pj" placeholder="Penanggung jawab">
     <button id="kj-kirim">Simpan jadwal</button>
     <h3>Akun menunggu persetujuan</h3><div id="kp-menunggu">Memuat…</div>
     
@@ -4972,22 +4972,24 @@ async function panelAdmin(){
     const judul=p.querySelector('#kp-judul').value.trim(),isi=p.querySelector('#kp-isi').value.trim();
     const {data:baris,error}=await sb.from('pengumuman').insert({judul,isi,dibuat_oleh:profilSaya.id}).select().single();
     if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'pengumuman:'+(baris&&baris.id),judul,isi,subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}
-    tombol.disabled=false;alert(error?error.message:'Pengumuman terbit dan notifikasi terkirim ke HP anggota.');
+    tombol.disabled=false;if(!error){muatPengumuman();panelAdmin()}alert(error?error.message:'Pengumuman terbit dan notifikasi terkirim ke HP anggota.');
   };
   p.querySelector('#kj-kirim').onclick=async(ev)=>{
     const tombol=ev.currentTarget;if(tombol.disabled)return;tombol.disabled=true;
-    const jadwalBaru={nama_kegiatan:p.querySelector('#kj-nama').value.trim(),tanggal:p.querySelector('#kj-tanggal').value,jam_mulai:p.querySelector('#kj-jam').value||null,tempat:p.querySelector('#kj-tempat').value.trim()||null};
+    const pjJadwal=p.querySelector('#kj-pj').value.trim();const jadwalBaru={nama_kegiatan:p.querySelector('#kj-nama').value.trim(),tanggal:p.querySelector('#kj-tanggal').value,jam_mulai:p.querySelector('#kj-jam').value||null,jam_selesai:p.querySelector('#kj-jam-selesai').value||null,tempat:p.querySelector('#kj-tempat').value.trim()||null,keterangan:[p.querySelector('#kj-keterangan').value.trim(),pjJadwal?'PJ: '+pjJadwal:''].filter(Boolean).join(' · ')||null};
     const {data:baris,error}=await sb.from('jadwal').insert({...jadwalBaru,dibuat_oleh:profilSaya.id}).select().single();
     if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'jadwal:'+(baris&&baris.id),judul:jadwalBaru.nama_kegiatan,isi:deskripsiJadwal(jadwalBaru),subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}
-    tombol.disabled=false;alert(error?error.message:'Jadwal tersimpan dan notifikasi terkirim ke HP anggota.');
+    tombol.disabled=false;if(!error){if(window.__kalamMuatJadwalDb)window.__kalamMuatJadwalDb();panelAdmin()}alert(error?error.message:'Jadwal tersimpan dan notifikasi terkirim ke HP anggota.');
   };
   const {data:menunggu}=await sb.from('profil').select('*').eq('status','menunggu');
   const wadah=p.querySelector('#kp-menunggu');
   wadah.innerHTML=menunggu&&menunggu.length?'':'<div class="baris">Tidak ada yang menunggu. Semua beres.</div>';
   (menunggu||[]).forEach(u=>{
-    const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.divisi||''} ${u.nim||''}</span><br>
-      <select><option value="anggota">Anggota biasa</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin inti</option></select>
+    const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.jabatan||''} ${u.nim||''}</span><br>
+      <select><option value="anggota">Anggota non-pengurus</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin Inti</option></select>
       <button>Setujui</button></div>`);
+    if(/ketua umum|ketum|\bBPH\b|sekretaris jenderal|sekjen|kadivan|kepala divisi|kadep|kepala departemen/i.test(u.jabatan||''))b.querySelector('select').value='admin_inti';
+    else if(/pengurus|divisi|departemen|staf|staff/i.test(u.jabatan||''))b.querySelector('select').value='pengurus';
     b.querySelector('button').onclick=async()=>{
       const {error}=await sb.from('profil').update({status:'disetujui',peran:b.querySelector('select').value}).eq('id',u.id);
       alert(error?error.message:u.nama+' sudah disetujui.');panelAdmin();
@@ -5055,7 +5057,7 @@ async function panelAdmin(){
   const wa=p.querySelector('#kp-anggota');wa.innerHTML='';
   (semua||[]).forEach(u=>{
     const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.jabatan||''} · ${u.nim||''} · ${u.status}</span><br>
-      <select ${u.id===profilSaya.id?'disabled':''}><option value="anggota">Anggota biasa</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin inti</option></select>
+      <select ${u.id===profilSaya.id?'disabled':''}><option value="anggota">Anggota non-pengurus</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin Inti</option></select>
       <button ${u.id===profilSaya.id?'disabled':''}>Simpan peran</button></div>`);
     b.querySelector('select').value=u.peran;
     b.querySelector('button').onclick=async()=>{const {error}=await sb.from('profil').update({peran:b.querySelector('select').value,status:'disetujui'}).eq('id',u.id);alert(error?error.message:'Peran '+u.nama+' diperbarui.');panelAdmin();};
@@ -5069,7 +5071,10 @@ async function panelAdmin(){
   wj.innerHTML=(jad||[]).length?'':'<div class="baris">Belum ada jadwal.</div>';
   (jad||[]).forEach(x=>{const b=el(`<div class="baris"><b>${x.nama_kegiatan}</b><br><span class="kecil">${x.tanggal} ${x.jam_mulai||''} ${x.tempat||''}</span><br><button>Hapus</button></div>`);
     b.querySelector('button').onclick=async()=>{if(!confirm('Hapus jadwal ini?'))return;await sb.from('jadwal').delete().eq('id',x.id);panelAdmin();};wj.appendChild(b);});
-  p.querySelector('#kp-pinjam').innerHTML=(pin||[]).length?pin.map(x=>`<div class="baris"><b>${x.judul_buku}</b><br><span class="kecil">Dipinjam ${x.profil?x.profil.nama:'anggota'} sejak ${x.tanggal_pinjam} · ${x.status}</span></div>`).join(''):'<div class="baris">Belum ada peminjaman tercatat.</div>';
+  const wPin=p.querySelector('#kp-pinjam');wPin.innerHTML=(pin||[]).length?'':'<div class="baris">Belum ada peminjaman tercatat.</div>';
+  (pin||[]).forEach(x=>{const b=el(`<div class="baris"><b>${x.judul_buku}</b><br><span class="kecil">Dipinjam ${x.profil?x.profil.nama:'anggota'} sejak ${x.tanggal_pinjam} · ${x.status}${x.tanggal_kembali?' · kembali '+x.tanggal_kembali:''}</span>${x.status==='dipinjam'?'<br><button>Tandai sudah kembali</button>':''}</div>`);
+    const tb=b.querySelector('button');if(tb)tb.onclick=async()=>{const {error}=await sb.from('peminjaman_buku').update({status:'kembali',tanggal_kembali:new Date().toISOString().slice(0,10)}).eq('id',x.id);alert(error?error.message:'Buku ditandai sudah kembali.');panelAdmin();};
+    wPin.appendChild(b);});
   p.querySelector('#kp-presensi').innerHTML=(pres||[]).length?pres.map(x=>`<div class="baris"><b>${x.profil?x.profil.nama:'Anggota'}</b> · ${x.kegiatan}<br><span class="kecil">${x.tanggal} · ${x.status}</span></div>`).join(''):'<div class="baris">Belum ada presensi tercatat.</div>';
   const {data:rekap}=await sb.from('progres_habits').select('tanggal,habits_selesai,total,profil(nama)').order('dikirim_pada',{ascending:false}).limit(20);
   p.querySelector('#kp-rekap').innerHTML=rekap&&rekap.length?rekap.map(r=>`<div class="baris"><b>${r.profil?r.profil.nama:'Anggota'}</b> · ${r.tanggal}<br><span class="kecil">${(r.habits_selesai||[]).length} dari ${r.total} habits selesai</span></div>`).join(''):'<div class="baris">Belum ada progres yang terkirim.</div>';
@@ -5170,14 +5175,7 @@ async function mulai(){
     const b=el('<button id="kalam-admin-btn">Dashboard Admin</button>');
     b.onclick=panelAdmin;document.body.appendChild(b);
   }
-  // Submit progres habits benar-benar terkirim
-  document.addEventListener('click',async e=>{
-    const t=e.target.closest('button');
-    if(!t||!/Submit (ulang )?Progres hari ini/i.test(t.textContent))return;
-    const selesai=Array.from(document.querySelectorAll('[aria-pressed="true"],.selesai,.done')).slice(0,7).map(x=>x.textContent.trim().slice(0,60));
-    const hariIni=new Date().toISOString().slice(0,10);
-    await sb.from('progres_habits').upsert({pengguna_id:profilSaya.id,tanggal:hariIni,habits_selesai:selesai,total:7},{onConflict:'pengguna_id,tanggal'});
-  },true);
+  // Submit progres habits ditangani skrip integrasi di bawah.
 }
 
   document.addEventListener('click',async e=>{
@@ -5373,8 +5371,277 @@ $('baru-notif-menu').onclick=()=>{
 };
 if('Notification' in window)$('baru-notif-status').textContent=Notification.permission==='granted'?'Aktif di HP ini, berbunyi tikk saat ada kabar':Notification.permission==='denied'?'Sedang dimatikan di pengaturan HP':'Ketuk untuk melihat kabar dan mengaktifkan';
 try{const wf=document.querySelector('#scr-beranda .legacy-home .welcome-photo');if(wf)$('baru-foto-hero').src=wf.src;const ff=document.querySelector('#scr-lainnya .family-photo img');if(ff)$('baru-foto-keluarga').src=ff.src}catch(e){}
+window.__kalamMuatJadwalDb=muatJadwalDb;window.__kalamMuatJobdesk=muatJobdesk;window.__kalamMuatCatatan=muatCatatan;
 renderTerdekat();renderKalender();renderHariDipilih();renderJobs();renderCatatan(catatanContoh);muatSheet();
 setTimeout(()=>{const p=window.__kalamProfil&&window.__kalamProfil();if(p)window.__kalamBaruProfil(p)},2500);
+})();
+</script>
+
+<script>
+/* Integrasi sistem: Habits, Perasaan, Presensi, Perpustakaan, dan
+   keselarasan profil/Beranda disambungkan ke data Supabase yang sama.
+   Belajar dan Kapasitas Diri belum punya tabel, jadi ditandai jujur
+   sebagai catatan sesi ini, bukan data bersama. */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kunci=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const hariIni=new Date();hariIni.setHours(0,0,0,0);
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tglPanjang=k=>{const t=new Date(k+'T00:00:00');return isNaN(t)?k:HARI[t.getDay()]+', '+t.getDate()+' '+BULAN[t.getMonth()]+' '+t.getFullYear()};
+const sb=()=>window.__kalamSb;
+const profil=()=>window.__kalamProfil&&window.__kalamProfil();
+const siap=()=>{const p=profil();return !!(sb()&&p&&p.status==='disetujui')};
+let sudahMuat=false;
+
+/* Catatan pimpinan juga tampil di Beranda, dari data yang sama. */
+(function(){
+  const wadah=$('baru-pengumuman');if(!wadah||$('baru-catatan-beranda'))return;
+  const judul=document.createElement('div');judul.className='baru-baris-judul';
+  judul.innerHTML='<h2>Catatan pimpinan</h2><button type="button" data-goto="amanahku">Lihat di Amanahku →</button>';
+  const kartu=document.createElement('div');kartu.className='baru-kartu baru-krem';kartu.style.marginTop='0';kartu.id='baru-catatan-beranda';
+  kartu.innerHTML='<p class="baru-kosong">Catatan pimpinan akan tampil di sini.</p>';
+  wadah.after(judul,kartu);
+  judul.querySelector('button').onclick=()=>{const t=document.querySelector('.tab[data-goto="amanahku"]');if(t)t.click()};
+})();
+async function muatCatatanBeranda(){
+  const kartu=$('baru-catatan-beranda');if(!kartu||!siap())return;
+  try{const {data,error}=await sb().from('catatan_pimpinan').select('*,profil(nama,jabatan)').order('dibuat_pada',{ascending:false}).limit(3);
+    if(!error&&data&&data.length)kartu.innerHTML=data.map(x=>'<div class="baru-catatan"><h3>'+esc((x.profil?x.profil.nama:'Pimpinan')+(x.profil&&x.profil.jabatan?' · '+x.profil.jabatan:'')+' — '+x.judul)+'</h3><p>'+esc(x.isi)+'</p></div>').join('');
+  }catch(e){}
+}
+
+/* Profil di semua halaman mengikuti akun yang masuk. */
+async function selaraskanProfil(){
+  const p=profil();if(!p)return;
+  let email='';
+  try{const {data}=await sb().auth.getUser();email=data&&data.user?data.user.email||'':''}catch(e){}
+  const label={admin_inti:'Admin Inti',pengurus:'Pengurus',anggota:'Anggota non-pengurus'}[p.peran]||'Anggota KALAM';
+  document.querySelectorAll('#scr-lainnya .profile-card h3, #scr-profil .profile-identity h3').forEach(x=>x.textContent=p.nama||x.textContent);
+  document.querySelectorAll('#scr-profil .profile-identity p').forEach(x=>x.textContent=(p.jabatan||label)+' · '+label);
+  document.querySelectorAll('#scr-lainnya .profile-card p').forEach(x=>x.innerHTML=esc(email||'Akun anggota KALAM')+'<br>'+esc(p.jabatan||label));
+  document.querySelectorAll('#scr-profil .kv').forEach(kv=>{
+    const k=kv.querySelector('.k'),v=kv.querySelector('.v');if(!k||!v)return;
+    if(k.textContent.trim()==='Nama')v.textContent=p.nama||'-';
+    if(k.textContent.trim()==='Email UPI'){k.textContent='Email akun';v.textContent=email||'-'}
+    if(k.textContent.trim()==='Program studi'){k.textContent='Status keanggotaan atau Jabatan';v.textContent=p.jabatan||label}
+    if(k.textContent.trim()==='Angkatan'){k.textContent='Jenis akun';v.textContent=label}
+    if(k.textContent.trim()==='Kehadiran bulan ini')v.id='kv-kehadiran';
+  });
+  const catatan=document.querySelector('#scr-profil .small.muted');
+  if(catatan)catatan.textContent='Data akun, jobdesk, habits, perasaan, presensi, dan pinjaman bukumu tersimpan atas namamu di aplikasi ini.';
+}
+
+/* Habits: muat dan simpan progres sungguhan. */
+function namaHabitsSelesai(){return [...document.querySelectorAll('[data-habit].done .ht h3')].map(x=>x.textContent.trim())}
+function terapkanHabits(daftar){
+  document.querySelectorAll('[data-habit]').forEach(b=>{
+    const nama=b.querySelector('.ht h3').textContent.trim();
+    const selesai=daftar.includes(nama);
+    b.classList.toggle('done',selesai);
+    const mini=document.querySelector('[data-mini="'+b.dataset.habit+'"]');
+    if(mini)mini.classList.toggle('done',selesai);
+  });
+  const total=document.querySelectorAll('[data-habit]').length;
+  const done=daftar.length, pct=total?Math.round(done/total*100):0;
+  const bar=$('habit-progress');if(bar)bar.style.width=pct+'%';
+  const lbl=$('habit-progress-label');if(lbl)lbl.textContent=done+' dari '+total;
+  const hp=$('home-progress');if(hp)hp.style.width=pct+'%';
+  const knob=$('home-progress-knob');if(knob)knob.style.left=pct+'%';
+  const hc=$('home-count');if(hc)hc.textContent=done;
+  const ht=$('home-total');if(ht)ht.textContent=total;
+}
+async function muatHabits(){
+  if(!siap())return;
+  const mulai=new Date(hariIni);mulai.setDate(mulai.getDate()-6);
+  try{const {data,error}=await sb().from('progres_habits').select('*').eq('pengguna_id',profil().id).gte('tanggal',kunci(mulai)).order('tanggal');
+    if(error||!data)return;
+    const hariIniData=data.find(x=>x.tanggal===kunci(hariIni));
+    terapkanHabits(hariIniData?(hariIniData.habits_selesai||[]):[]);
+    // Lingkaran pekan dari data sungguhan
+    const titik=[...document.querySelectorAll('#habit-week-strip .day-dot')];
+    titik.forEach((dot,i)=>{
+      const t=new Date(hariIni);t.setDate(t.getDate()-(6-i));
+      const baris=data.find(x=>x.tanggal===kunci(t));
+      const n=baris?(baris.habits_selesai||[]).length:0;
+      dot.classList.toggle('full',n>=7);dot.classList.toggle('part',n>0&&n<7);
+    });
+    // Streak dari hari berurutan yang ada progresnya
+    let streak=0;const ada=new Set(data.filter(x=>(x.habits_selesai||[]).length).map(x=>x.tanggal));
+    for(let i=0;i<7;i++){const t=new Date(hariIni);t.setDate(t.getDate()-i);if(ada.has(kunci(t)))streak++;else if(i>0)break}
+    const sc=$('home-streak-count');if(sc)sc.textContent=streak;
+    const ps=$('profile-streak');if(ps)ps.textContent=streak+' hari';
+    const note=$('habit-submit-note');if(note)note.textContent='Progres tersimpan atas namamu dan terlihat di rekap Dashboard Admin Inti.';
+  }catch(e){}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('#btn-submit-progres');if(!t||!siap())return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const selesai=namaHabitsSelesai();
+  const {error}=await sb().from('progres_habits').upsert({pengguna_id:profil().id,tanggal:kunci(hariIni),habits_selesai:selesai,total:7},{onConflict:'pengguna_id,tanggal'});
+  const hasil=$('habit-submit-result');
+  if(hasil){hasil.classList.add('show');
+    hasil.querySelector('h3').textContent=error?'Belum tersimpan':'Progres hari ini tersimpan';
+    $('habit-submit-summary').textContent=selesai.length+' dari 7 habits selesai'+(selesai.length?': '+selesai.join(', '):'.');
+    $('habit-submit-detail').textContent=error?('Penyimpanan belum berhasil: '+error.message):'Tersimpan atas namamu dan masuk rekap Dashboard Admin Inti.';
+    const p=hasil.querySelector('p:not(#habit-submit-summary):not(#habit-submit-detail)');
+    if(p)p.textContent=error?'Coba lagi sebentar lagi ya.':'Kamu boleh mengubah centang lalu submit ulang, data hari ini akan diperbarui.';
+  }
+  const label=$('btn-submit-progres-label');if(label&&!error)label.textContent='Submit ulang Progres hari ini';
+},true);
+
+/* Perasaan: privat milik sendiri di cek_perasaan. */
+const NILAI_MOOD={'Berat':1,'Kurang baik':2,'Biasa saja':3,'Baik':4,'Sangat baik':5};
+async function muatPerasaan(){
+  if(!siap())return;
+  const mulai=new Date(hariIni);mulai.setDate(mulai.getDate()-6);
+  try{const {data,error}=await sb().from('cek_perasaan').select('*').eq('pengguna_id',profil().id).gte('tanggal',kunci(mulai)).order('tanggal');
+    if(error||!data)return;
+    const kini=data.find(x=>x.tanggal===kunci(hariIni));
+    if(kini){
+      document.querySelectorAll('.mood').forEach(m=>m.classList.toggle('sel',m.dataset.mood===kini.perasaan));
+      document.querySelectorAll('#feel-chips .fchip').forEach(c=>c.classList.toggle('sel',(kini.emosi||[]).includes(c.textContent.trim().toLowerCase())));
+      const j=$('journal');if(j)j.value=kini.kalimat||'';
+      const judul=$('feel-prompt-title'),teks=$('feel-prompt-text');
+      if(judul)judul.textContent='Kabarmu hari ini sudah tercatat';
+      if(teks&&kini.perasaan)teks.textContent='Kamu merasa '+kini.perasaan.toLowerCase()+' hari ini, dan catatannya boleh kamu ubah kapan pun kalau perasaanmu berubah.';
+    }
+    const batang=[...document.querySelectorAll('#feel-week-chart .wc')];
+    batang.forEach((wc,i)=>{
+      const t=new Date(hariIni);t.setDate(t.getDate()-(6-i));
+      const baris=data.find(x=>x.tanggal===kunci(t));
+      const bar=wc.querySelector('.bar');
+      const nilai=baris?NILAI_MOOD[baris.perasaan]||0:0;
+      if(bar){bar.style.height=(nilai?20+nilai*15:8)+'%';bar.className='bar'+(nilai&&nilai<=2?' low':nilai===3?' mid':'')}
+    });
+    const note=document.querySelector('.feel-week-note');
+    if(note)note.textContent=data.length?'Grafik ini dari catatan perasaanmu sendiri tujuh hari terakhir. Hanya kamu yang bisa membacanya.':'Belum ada catatan perasaan tujuh hari terakhir. Catatan pertamamu akan tampil di sini.';
+  }catch(e){}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('#btn-feel-save');if(!t||!siap())return;
+  const mood=document.querySelector('.mood.sel');
+  if(!mood)return; // handler lama memberi pengingat memilih dulu
+  e.preventDefault();e.stopImmediatePropagation();
+  const emosi=[...document.querySelectorAll('#feel-chips .fchip.sel')].map(c=>c.textContent.trim().toLowerCase());
+  const kalimat=($('journal')?.value||'').trim();
+  const {error}=await sb().from('cek_perasaan').upsert({pengguna_id:profil().id,tanggal:kunci(hariIni),perasaan:mood.dataset.mood,emosi,kalimat:kalimat||null},{onConflict:'pengguna_id,tanggal'});
+  const kotak=$('feel-saved'),teks=$('feel-saved-text');
+  if(kotak)kotak.classList.add('show');
+  if(teks)teks.textContent=error?('Catatan belum tersimpan: '+error.message):('Kamu merasa '+mood.dataset.mood.toLowerCase()+' hari ini'+(emosi.length?', dengan rasa '+emosi.join(', '):'')+'. Catatan ini tersimpan privat atas namamu, hanya kamu yang bisa membacanya.');
+  if(!error){const judul=$('feel-prompt-title'),prompt=$('feel-prompt-text');
+    if(judul)judul.textContent='Kabarmu hari ini sudah tercatat';
+    if(prompt)prompt.textContent='Kamu merasa '+mood.dataset.mood.toLowerCase()+' hari ini, dan catatannya boleh kamu ubah kapan pun kalau perasaanmu berubah.';
+    muatPerasaan();}
+},true);
+
+/* Presensi: riwayat sungguhan; tombol hadir mencatat Dirasah Kamis. */
+function kamisTerdekat(){const t=new Date(hariIni);let geser=(4-t.getDay()+7)%7;t.setDate(t.getDate()+geser);return t}
+async function muatPresensi(){
+  if(!siap())return;
+  try{const {data,error}=await sb().from('presensi').select('*').eq('pengguna_id',profil().id).order('tanggal',{ascending:false}).limit(20);
+    if(error||!data)return;
+    const judul=[...document.querySelectorAll('#scr-presensi .sec-title')].find(x=>x.textContent.includes('Riwayat'));
+    const kartu=judul?judul.closest('.sec-row').nextElementSibling:null;
+    if(kartu){
+      kartu.innerHTML=data.length?data.map(x=>'<div class="presensi-item"><div class="pi"><h3>'+esc(x.kegiatan)+'</h3><p>'+esc(tglPanjang(x.tanggal))+'</p></div><span class="chip '+(x.status==='hadir'?'green':'amber')+'">'+esc(x.status)+'</span></div>').join('')
+        :'<div class="presensi-item"><div class="pi"><h3>Belum ada riwayat presensi</h3><p>Kehadiran yang tercatat atas namamu akan tampil di sini.</p></div></div>';
+    }
+    const awalBulan=kunci(new Date(hariIni.getFullYear(),hariIni.getMonth(),1));
+    const bulanIni=data.filter(x=>x.tanggal>=awalBulan&&x.status==='hadir').length;
+    const rekap=document.querySelector('#scr-presensi .small.muted');
+    if(rekap)rekap.innerHTML='Kehadiran tercatat bulan ini: <strong style="color:var(--ink)">'+bulanIni+' rutinan</strong>. Rekap yang sama terlihat oleh Admin Inti di Dashboard.';
+    const kv=$('kv-kehadiran');if(kv)kv.textContent=bulanIni+' rutinan tercatat';
+    const kamis=kunci(kamisTerdekat());
+    if(data.some(x=>x.kegiatan==='Dirasah Islamiyyah'&&x.tanggal===kamis)){
+      const b=$('btn-presensi');if(b){b.textContent='Sudah tercatat hadir';b.classList.add('recorded');b.disabled=true}
+    }
+  }catch(e){}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('#btn-presensi');if(!t||t.disabled)return;
+  if(!siap()){alert('Masuk sebagai anggota yang sudah disetujui dulu ya, baru presensi bisa tercatat atas namamu.');return}
+  e.preventDefault();e.stopImmediatePropagation();
+  const kamis=kunci(kamisTerdekat());
+  const {error}=await sb().from('presensi').upsert({pengguna_id:profil().id,kegiatan:'Dirasah Islamiyyah',tanggal:kamis,status:'hadir',dicatat_oleh:profil().id},{onConflict:'pengguna_id,kegiatan,tanggal'});
+  if(error){alert('Presensi belum bisa tercatat: '+error.message+'. Pengurus perlu menjalankan SQL presensi mandiri sekali di Supabase.');return}
+  t.textContent='Sudah tercatat hadir';t.classList.add('recorded');t.disabled=true;
+  muatPresensi();
+},true);
+
+/* Perpustakaan: pinjaman sungguhan, pengembalian oleh anggota/Admin Inti. */
+async function muatPinjaman(){
+  if(!siap())return;
+  try{const {data,error}=await sb().from('peminjaman_buku').select('*').eq('pengguna_id',profil().id).order('dibuat_pada',{ascending:false});
+    if(error||!data)return;
+    const aktif=data.filter(x=>x.status==='dipinjam');
+    const list=$('my-books-list');
+    if(list){
+      list.innerHTML=aktif.map(x=>{
+        const kembali=new Date(x.tanggal_pinjam+'T00:00:00');kembali.setDate(kembali.getDate()+14);
+        return '<div class="presensi-item"><div class="pi"><h3>'+esc(x.judul_buku)+'</h3><p>Dipinjam '+esc(tglPanjang(x.tanggal_pinjam))+' · kembali paling lambat '+esc(tglPanjang(kunci(kembali)))+'</p></div><button type="button" class="btn-ghost" data-kembalikan="'+x.id+'" data-judul="'+esc(x.judul_buku)+'">Kembalikan</button></div>';
+      }).join('');
+      list.querySelectorAll('[data-kembalikan]').forEach(b=>b.onclick=async()=>{
+        const {error}=await sb().from('peminjaman_buku').update({status:'kembali',tanggal_kembali:kunci(hariIni)}).eq('id',b.dataset.kembalikan).eq('pengguna_id',profil().id);
+        if(error){alert('Pengembalian belum tercatat: '+error.message);return}
+        document.querySelectorAll('#book-list .book').forEach(row=>{
+          const h=row.querySelector('h3');const btn=row.querySelector('[data-borrow]');
+          if(h&&btn&&h.textContent.trim()===b.dataset.judul){btn.disabled=false;btn.className='btn-teal';btn.textContent='Pinjam'}
+        });
+        muatPinjaman();
+      });
+    }
+    const kosong=$('my-books-empty');if(kosong)kosong.style.display=aktif.length?'none':'';
+    const kv=$('kv-books');if(kv)kv.textContent=aktif.length+' buku';
+    const tombol=$('btn-my-books');if(tombol)tombol.textContent='Pinjaman saya ('+aktif.length+')';
+    const judulAktif=new Set(aktif.map(x=>x.judul_buku));
+    document.querySelectorAll('#book-list .book').forEach(row=>{
+      const h=row.querySelector('h3');const btn=row.querySelector('[data-borrow]');
+      if(h&&btn&&judulAktif.has(h.textContent.trim())){btn.disabled=true;btn.className='btn-done';btn.textContent='Sedang dipinjam'}
+    });
+  }catch(e){}
+}
+document.addEventListener('click',async e=>{
+  const btn=e.target.closest('#book-list [data-borrow]');if(!btn||btn.disabled||btn.textContent.trim()!=='Pinjam')return;
+  if(!siap()){e.preventDefault();e.stopImmediatePropagation();alert('Masuk dulu dan tunggu persetujuan pengurus ya, baru bisa pinjam buku.');return}
+  e.preventDefault();e.stopImmediatePropagation();
+  const row=btn.closest('.book');
+  const judul=row?.querySelector('h3')?.textContent.trim()||'Buku KALAM';
+  const meta=row?.querySelector('.au')?.textContent||'';
+  const penulis=meta.split('·')[0].trim()||null;
+  btn.disabled=true;btn.textContent='Mencatat…';
+  const {error}=await sb().from('peminjaman_buku').insert({pengguna_id:profil().id,judul_buku:judul,penulis});
+  if(error){btn.disabled=false;btn.textContent='Pinjam';alert('Pinjaman belum tercatat: '+error.message);return}
+  btn.className='btn-done';btn.textContent='Sedang dipinjam';
+  muatPinjaman();
+},true);
+
+/* Belajar dan Kapasitas: belum ada tabel, tandai sebagai sesi ini. */
+function tandaiLokal(){
+  const belajar=$('scr-belajar');
+  if(belajar&&!belajar.querySelector('.catatan-integrasi')){
+    const p=document.createElement('p');p.className='small muted catatan-integrasi';p.style.margin='12px 4px';
+    p.textContent='Catatan belajar di halaman ini tersimpan di sesi ini saja, belum masuk database bersama.';
+    belajar.appendChild(p);
+  }
+  const kapasitas=$('scr-kapasitas');
+  if(kapasitas&&!kapasitas.querySelector('.catatan-integrasi')){
+    const p=document.createElement('p');p.className='small muted catatan-integrasi';p.style.margin='12px 4px';
+    p.textContent='Isian kapasitas diri tersimpan di sesi ini saja. Salin atau unduh ringkasannya bila ingin menyimpannya.';
+    kapasitas.appendChild(p);
+  }
+}
+tandaiLokal();
+
+async function muatSemua(){
+  if(!siap()||sudahMuat)return;sudahMuat=true;
+  await selaraskanProfil();
+  muatCatatanBeranda();muatHabits();muatPerasaan();muatPresensi();muatPinjaman();
+}
+const cek=setInterval(()=>{if(siap()){clearInterval(cek);muatSemua()}},700);
+setTimeout(()=>clearInterval(cek),30000);
+window.__kalamMuatIntegrasi=()=>{sudahMuat=false;muatSemua()};
 })();
 </script>
 
