@@ -4838,12 +4838,34 @@ const css=document.createElement('style');css.textContent=`
 #kalam-auth .pesan{font-size:13px;color:#9a3b2e;min-height:18px;margin:4px 0}
 #kalam-admin-btn{position:fixed;right:16px;bottom:96px;z-index:9998;background:#8FD08A;color:#194350;border:0;border-radius:999px;padding:13px 18px;font:inherit;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.22);cursor:pointer}
 #kalam-panel{position:fixed;inset:0;z-index:9999;background:rgba(18,54,64,.55);display:flex;align-items:flex-end;justify-content:center}
-#kalam-panel .lembar{background:#f1fbf2;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px;font-family:Nunito Sans,system-ui,sans-serif;color:#234}
+#kalam-panel .lembar{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px;font-family:Nunito Sans,system-ui,sans-serif;color:#234}
 #kalam-panel h3{font-family:Nunito,sans-serif;color:#194350;margin:20px 0 8px}
 #kalam-panel input,#kalam-panel textarea,#kalam-panel select{width:100%;box-sizing:border-box;padding:12px 14px;margin:0 0 9px;border:1px solid #c9e6cc;border-radius:14px;background:#fff;font:inherit}
 #kalam-panel button{padding:11px 16px;border:0;border-radius:14px;background:#194350;color:#fff;font:inherit;font-weight:800;cursor:pointer;margin:2px 4px 2px 0}
-#kalam-panel .baris{background:#fff;border:1px solid #d0f0d3;border-radius:16px;padding:12px 14px;margin:0 0 9px;font-size:14px}
-#kalam-panel .kecil{font-size:12px;color:#778}`;
+#kalam-panel .baris{background:#fff;border:1px solid #e3ecef;border-radius:16px;padding:12px 14px;margin:0 0 9px;font-size:14px}
+#kalam-panel .kecil{font-size:12px;color:#6b7d80}
+#kalam-panel .pantau-hari{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
+#kalam-panel .pantau-hari::-webkit-scrollbar{display:none}
+#kalam-panel .pantau-hari button{flex:none;background:#fff;color:#194350;border:1.5px solid #d7e4e7;border-radius:999px;padding:8px 13px;font-size:13px;margin:0}
+#kalam-panel .pantau-hari button.aktif{background:#194350;color:#fff;border-color:#194350}
+#kalam-panel .pantau-ringkas{background:#194350;color:#fff;border-radius:20px;padding:16px;margin:0 0 12px}
+#kalam-panel .pantau-ringkas .judul{font-family:Nunito,sans-serif;font-weight:850;font-size:15px}
+#kalam-panel .pantau-angka{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;text-align:center}
+#kalam-panel .pantau-angka b{display:block;font-family:Nunito,sans-serif;font-size:24px;line-height:1.1}
+#kalam-panel .pantau-angka span{font-size:11.5px;color:#cfe3df}
+#kalam-panel .pantau-anggota{background:#fff;border:1px solid #e3ecef;border-radius:20px;padding:15px 16px;margin:0 0 10px}
+#kalam-panel .pantau-kepala{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#kalam-panel .pantau-nama{font-family:Nunito,sans-serif;font-weight:850;color:#194350;font-size:16px;line-height:1.3}
+#kalam-panel .pantau-jabatan{font-size:12.5px;color:#6b7d80;margin-top:2px;line-height:1.45}
+#kalam-panel .pantau-pil{flex:none;background:#e8f3ee;color:#2f6b4f;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:850;white-space:nowrap}
+#kalam-panel .pantau-pil.belum{background:#fdf1e3;color:#8a5a1d}
+#kalam-panel .pantau-kosong{font-size:13.5px;color:#7a8a8d;margin-top:11px}
+#kalam-panel .pantau-job{display:flex;gap:10px;align-items:flex-start;padding:11px 0 0;margin-top:11px;border-top:1px solid #eef3f4}
+#kalam-panel .pantau-tanda{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #b9d2c5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;margin-top:1px}
+#kalam-panel .pantau-tanda.selesai{background:#3e7d44;border-color:#3e7d44}
+#kalam-panel .pantau-teks{font-size:14.5px;line-height:1.5;color:#2c4449}
+#kalam-panel .pantau-teks.selesai{color:#7a8a8d;text-decoration:line-through}
+#kalam-panel .pantau-asal{font-size:12px;color:#7a8a8d;margin-top:2px}`;
 document.head.appendChild(css);
 let profilSaya=null;window.__kalamSb=sb;window.__kalamProfil=function(){return profilSaya};
 function el(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
@@ -4906,6 +4928,7 @@ async function muatPengumuman(){
   wadah2.prepend(kartu);
 }
 async function panelAdmin(){
+  if(!profilSaya||profilSaya.status!=='disetujui'||profilSaya.peran!=='admin_inti')return;
   document.getElementById('kalam-panel')?.remove();
   const p=el(`<div id="kalam-panel"><div class="lembar">
     <h3 style="margin-top:0">Dashboard Admin Inti</h3>
@@ -4920,6 +4943,10 @@ async function panelAdmin(){
     <h3>Akun menunggu persetujuan</h3><div id="kp-menunggu">Memuat…</div>
     
     <h3>Ringkasan</h3><div id="kp-ringkas">Memuat…</div>
+    <h3>Pemantauan Jobdesk</h3>
+    <div class="kecil" style="margin-bottom:9px">Jobdesk anggota yang tersimpan di aplikasi, dikelompokkan per anggota. Bagian ini hanya tampil untuk admin inti.</div>
+    <div class="pantau-hari" id="kp-pantau-hari"></div>
+    <div id="kp-pantau">Memuat…</div>
     <h3>Semua anggota</h3><div id="kp-anggota">Memuat…</div>
     <h3>Pengumuman terbit</h3><div id="kp-pengumuman">Memuat…</div>
     <h3>Jadwal tersimpan</h3><div id="kp-jadwal">Memuat…</div>
@@ -4963,6 +4990,54 @@ async function panelAdmin(){
   const hariIni=new Date().toISOString().slice(0,10);
   const {data:progresHariIni}=await sb.from('progres_habits').select('id').eq('tanggal',hariIni);
   p.querySelector('#kp-ringkas').innerHTML=`<div class="baris"><b>${(semua||[]).filter(u=>u.status==='disetujui').length}</b> anggota aktif · <b>${(semua||[]).filter(u=>u.status==='menunggu').length}</b> menunggu persetujuan · <b>${(progresHariIni||[]).length}</b> progres habits masuk hari ini</div>`;
+  const escP=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const labelPeranP={admin_inti:'Admin Inti',pengurus:'Pengurus',anggota:'Anggota KALAM'};
+  const namaHariP=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const namaBulanP=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const kunciTanggalP=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const pilihanHariP=[];
+  for(let i=0;i<7;i++){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-i);pilihanHariP.push(t)}
+  let tanggalPantau=kunciTanggalP(pilihanHariP[0]);
+  async function muatPantau(){
+    const wadahHari=p.querySelector('#kp-pantau-hari'), wadah=p.querySelector('#kp-pantau');
+    wadahHari.innerHTML=pilihanHariP.map((t,i)=>{
+      const k=kunciTanggalP(t), label=i===0?'Hari ini':(i===1?'Kemarin':namaHariP[t.getDay()]+', '+t.getDate()+' '+namaBulanP[t.getMonth()].slice(0,3));
+      return '<button type="button" data-pantau-tanggal="'+k+'" class="'+(k===tanggalPantau?'aktif':'')+'">'+label+'</button>';
+    }).join('');
+    wadahHari.querySelectorAll('[data-pantau-tanggal]').forEach(b=>b.onclick=()=>{tanggalPantau=b.dataset.pantauTanggal;muatPantau()});
+    wadah.innerHTML='<div class="baris">Memuat jobdesk…</div>';
+    const {data:jobdesk,error}=await sb.from('jobdesk_harian').select('id,pengguna_id,tanggal,teks,asal,selesai,dibuat_pada').eq('tanggal',tanggalPantau).order('dibuat_pada');
+    if(error){wadah.innerHTML='<div class="baris">Jobdesk belum bisa dimuat. '+escP(error.message)+'</div>';return}
+    const anggota=(semua||[]).filter(u=>u.status==='disetujui');
+    const perAnggota=new Map(anggota.map(u=>[u.id,{profil:u,jobs:[]}]));
+    (jobdesk||[]).forEach(j=>{
+      if(!perAnggota.has(j.pengguna_id))perAnggota.set(j.pengguna_id,{profil:{id:j.pengguna_id,nama:'Anggota',jabatan:'',peran:'anggota'},jobs:[]});
+      perAnggota.get(j.pengguna_id).jobs.push(j);
+    });
+    const kelompok=[...perAnggota.values()].sort((a,b)=>{
+      const belumA=a.jobs.filter(j=>!j.selesai).length, belumB=b.jobs.filter(j=>!j.selesai).length;
+      if((belumB>0)!==(belumA>0))return belumB>0?1:-1;
+      if((b.jobs.length>0)!==(a.jobs.length>0))return b.jobs.length>0?1:-1;
+      return String(a.profil.nama||'').localeCompare(String(b.profil.nama||''),'id');
+    });
+    const total=(jobdesk||[]).length, selesai=(jobdesk||[]).filter(j=>j.selesai).length, belum=total-selesai;
+    const menulis=kelompok.filter(x=>x.jobs.length).length;
+    const tPilih=new Date(tanggalPantau+'T00:00:00');
+    wadah.innerHTML=
+      '<div class="pantau-ringkas"><div class="judul">'+namaHariP[tPilih.getDay()]+', '+tPilih.getDate()+' '+namaBulanP[tPilih.getMonth()]+' '+tPilih.getFullYear()+'</div>'+
+      '<div style="font-size:12.5px;color:#cfe3df;margin-top:3px">'+menulis+' dari '+anggota.length+' anggota sudah menulis jobdesk</div>'+
+      '<div class="pantau-angka"><div><b>'+total+'</b><span>jobdesk</span></div><div><b>'+selesai+'</b><span>selesai</span></div><div><b>'+belum+'</b><span>belum selesai</span></div></div></div>'+
+      (kelompok.length?kelompok.map(x=>{
+        const s=x.jobs.filter(j=>j.selesai).length, b=x.jobs.length-s;
+        const jabatan=x.profil.jabatan||labelPeranP[x.profil.peran]||'Anggota KALAM';
+        return '<div class="pantau-anggota"><div class="pantau-kepala"><div><div class="pantau-nama">'+escP(x.profil.nama||'Anggota')+'</div><div class="pantau-jabatan">'+escP(jabatan)+'</div></div>'+
+          '<span class="pantau-pil'+(b?' belum':'')+'">'+(x.jobs.length?s+' selesai · '+b+' belum':'Belum menulis')+'</span></div>'+
+          (x.jobs.length?x.jobs.map(j=>'<div class="pantau-job"><span class="pantau-tanda'+(j.selesai?' selesai':'')+'" aria-label="'+(j.selesai?'Selesai':'Belum selesai')+'">'+(j.selesai?'✓':'')+'</span><div><div class="pantau-teks'+(j.selesai?' selesai':'')+'">'+escP(j.teks)+'</div><div class="pantau-asal">'+escP(j.asal||'Tugas harian')+' · '+(j.selesai?'Selesai':'Belum selesai')+'</div></div></div>').join('')
+            :'<div class="pantau-kosong">Belum menulis jobdesk pada hari ini.</div>')+
+          '</div>';
+      }).join(''):'<div class="baris">Belum ada anggota yang disetujui.</div>');
+  }
+  muatPantau();
   const wa=p.querySelector('#kp-anggota');wa.innerHTML='';
   (semua||[]).forEach(u=>{
     const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.jabatan||''} · ${u.nim||''} · ${u.status}</span><br>
