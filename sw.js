@@ -1,4 +1,4 @@
-const C='keluarga-kalam-v18';const A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const C='keluarga-kalam-v19';const A=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 // Penanda kabar yang sudah dinotifikasi. Cache ini dipakai bersama halaman
 // aplikasi, jadi jangan ikut terhapus saat cache aplikasi naik versi.
 const NOTIF_CACHE='kalam-notif-sudah-v1';
