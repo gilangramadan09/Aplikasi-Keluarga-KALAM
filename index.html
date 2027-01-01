@@ -2918,7 +2918,7 @@ body{background:#ffffff!important}
                     </button>
                     <button class="btn-ghost profile-photo-remove" type="button" id="profile-photo-remove" hidden>Hapus foto</button>
                   </div>
-                  <p class="profile-photo-note">Selama masih prototipe, foto yang kamu pilih hanya tampil di sesi ini dan belum tersimpan di akunmu, jadi foto akan hilang kalau aplikasi dimuat ulang.</p>
+                  <p class="profile-photo-note">Foto yang kamu pilih akan diperkecil lalu tersimpan di akunmu, jadi tetap tampil sesudah keluar-masuk dan di perangkat lain.</p>
                   <p class="profile-photo-status" id="profile-photo-status" role="status" aria-live="polite"></p>
                 </div>
               </div>
@@ -3288,10 +3288,11 @@ body{background:#ffffff!important}
           show('login');
           toast('Kamu sudah keluar. Sampai jumpa!');
         });
-        /* ---------- Foto profil selama sesi ini ----------
-           Prototipe ini belum punya akun atau tempat penyimpanan, jadi
-           foto dari perangkat hanya dipegang di memori halaman. Semua
-           avatar Gilang ikut berubah, dan foto hilang saat dimuat ulang. */
+        /* ---------- Foto profil tersimpan di akun ----------
+           Foto diperkecil di perangkat, lalu disimpan sebagai data gambar
+           terkompresi pada kolom profil.foto_url milik anggota yang masuk.
+           Dengan begitu foto bertahan sesudah keluar-masuk dan tampil di
+           perangkat lain, tanpa bucket terpisah. Inisial tetap cadangan. */
         var inputFotoProfil = document.getElementById('profile-photo-input');
         var tombolPilihFotoProfil = document.getElementById('profile-photo-choose');
         var labelPilihFotoProfil = document.getElementById('profile-photo-choose-label');
@@ -3299,81 +3300,193 @@ body{background:#ffffff!important}
         var statusFotoProfil = document.getElementById('profile-photo-status');
         var urlFotoProfil = null;
         var nomorPilihanFotoProfil = 0;
+        var sedangMenyimpanFotoProfil = false;
 
+        function inisialProfil(nama) {
+          var kata = String(nama || '').trim().split(/\s+/).filter(Boolean);
+          if (!kata.length) return 'GR';
+          return kata.slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join('');
+        }
+        function aturInisialProfil(nama) {
+          var inisial = inisialProfil(nama);
+          document.querySelectorAll('[data-profile-avatar] .avatar-initials').forEach(function (el) {
+            el.textContent = inisial;
+          });
+        }
+        function fotoProfilValid(url) {
+          return typeof url === 'string' && (
+            /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(url) ||
+            /^https:\/\//i.test(url)
+          );
+        }
         function tampilkanFotoProfil(url) {
+          urlFotoProfil = fotoProfilValid(url) ? url : null;
           document.querySelectorAll('[data-profile-avatar]').forEach(function (avatar) {
             var fotoLama = avatar.querySelector('.avatar-photo');
             if (fotoLama) fotoLama.remove();
-            avatar.classList.toggle('has-profile-photo', !!url);
-            if (!url) return;
+            avatar.classList.toggle('has-profile-photo', !!urlFotoProfil);
+            if (!urlFotoProfil) return;
             var foto = document.createElement('img');
             foto.className = 'avatar-photo';
-            foto.src = url;
-            foto.alt = avatar.hasAttribute('data-profile-avatar-main')
-              ? 'Foto profil Gilang Ramadan'
-              : '';
+            foto.src = urlFotoProfil;
+            foto.alt = avatar.hasAttribute('data-profile-avatar-main') ? 'Foto profil anggota' : '';
+            foto.onerror = function () {
+              foto.remove();
+              avatar.classList.remove('has-profile-photo');
+            };
             avatar.appendChild(foto);
           });
-          labelPilihFotoProfil.textContent = url ? 'Ganti foto profil' : 'Tambah foto profil';
-          tombolHapusFotoProfil.hidden = !url;
+          labelPilihFotoProfil.textContent = urlFotoProfil ? 'Ganti foto profil' : 'Tambah foto profil';
+          tombolHapusFotoProfil.hidden = !urlFotoProfil;
+        }
+        window.__kalamTampilkanFotoProfil = tampilkanFotoProfil;
+        window.__kalamAturInisialProfil = aturInisialProfil;
+
+        function fotoProfilTidakBisaDipakai(pesan) {
+          statusFotoProfil.textContent = pesan || 'Foto itu belum bisa dibuka di sini, coba pilih gambar lain ya.';
+          toast('Foto belum bisa dipakai');
+        }
+        function konteksFotoProfil() {
+          var sb = window.__kalamSb;
+          var profil = window.__kalamProfil && window.__kalamProfil();
+          if (!sb || !profil || profil.status !== 'disetujui') return null;
+          return { sb: sb, profil: profil };
+        }
+        function kunciTombolFotoProfil(kunci) {
+          sedangMenyimpanFotoProfil = kunci;
+          tombolPilihFotoProfil.disabled = kunci;
+          tombolHapusFotoProfil.disabled = kunci;
+          tombolPilihFotoProfil.setAttribute('aria-busy', kunci ? 'true' : 'false');
         }
 
-        function fotoProfilTidakBisaDipakai() {
-          statusFotoProfil.textContent = 'Foto itu belum bisa dibuka di sini, coba pilih gambar lain ya.';
-          toast('Foto belum bisa dibuka, coba gambar lain');
+        async function siapkanFotoProfil(berkas) {
+          var sumber = null;
+          var urlSementara = null;
+          try {
+            if (window.createImageBitmap) {
+              try {
+                sumber = await createImageBitmap(berkas, { imageOrientation: 'from-image' });
+              } catch (e) {
+                sumber = await createImageBitmap(berkas);
+              }
+            } else {
+              urlSementara = URL.createObjectURL(berkas);
+              sumber = await new Promise(function (resolve, reject) {
+                var gambar = new Image();
+                gambar.onload = function () { resolve(gambar); };
+                gambar.onerror = reject;
+                gambar.src = urlSementara;
+              });
+            }
+            var lebarAsli = sumber.width || sumber.naturalWidth;
+            var tinggiAsli = sumber.height || sumber.naturalHeight;
+            if (!lebarAsli || !tinggiAsli) throw new Error('ukuran foto tidak terbaca');
+            var sisiSumber = Math.min(lebarAsli, tinggiAsli);
+            var xSumber = (lebarAsli - sisiSumber) / 2;
+            var ySumber = (tinggiAsli - sisiSumber) / 2;
+            var ukuranPilihan = [512, 448, 384, 320];
+            var mutuPilihan = [0.86, 0.78, 0.7, 0.62];
+            for (var i = 0; i < ukuranPilihan.length; i++) {
+              var ukuran = ukuranPilihan[i];
+              var kanvas = document.createElement('canvas');
+              kanvas.width = ukuran;
+              kanvas.height = ukuran;
+              var konteks = kanvas.getContext('2d');
+              konteks.fillStyle = '#ffffff';
+              konteks.fillRect(0, 0, ukuran, ukuran);
+              konteks.drawImage(sumber, xSumber, ySumber, sisiSumber, sisiSumber, 0, 0, ukuran, ukuran);
+              for (var j = 0; j < mutuPilihan.length; j++) {
+                var dataUrl = kanvas.toDataURL('image/jpeg', mutuPilihan[j]);
+                /* Batas sekitar 220 KB supaya profil tetap ringan dimuat. */
+                if (dataUrl.length <= 300000) return dataUrl;
+              }
+            }
+            throw new Error('foto terlalu besar sesudah diperkecil');
+          } finally {
+            if (sumber && sumber.close) sumber.close();
+            if (urlSementara) URL.revokeObjectURL(urlSementara);
+          }
+        }
+
+        async function simpanFotoProfil(dataUrl) {
+          var konteks = konteksFotoProfil();
+          if (!konteks) throw new Error('masuk dulu sebagai anggota yang disetujui');
+          var hasil = await konteks.sb
+            .from('profil')
+            .update({ foto_url: dataUrl })
+            .eq('id', konteks.profil.id)
+            .select('id,foto_url')
+            .single();
+          if (hasil.error) throw hasil.error;
+          if (!hasil.data || hasil.data.foto_url !== dataUrl) {
+            throw new Error('foto belum terkonfirmasi tersimpan');
+          }
+          konteks.profil.foto_url = dataUrl;
         }
 
         tombolPilihFotoProfil.addEventListener('click', function () {
+          if (sedangMenyimpanFotoProfil) return;
+          if (!konteksFotoProfil()) {
+            statusFotoProfil.textContent = 'Masuk dulu sebagai anggota yang sudah disetujui, baru foto profil bisa tersimpan di akunmu.';
+            toast('Masuk dulu untuk menyimpan foto profil');
+            return;
+          }
           inputFotoProfil.click();
         });
-        inputFotoProfil.addEventListener('change', function () {
+        inputFotoProfil.addEventListener('change', async function () {
           var berkas = inputFotoProfil.files && inputFotoProfil.files[0];
           inputFotoProfil.value = '';
-          if (!berkas) return;
+          if (!berkas || sedangMenyimpanFotoProfil) return;
           if (berkas.type && berkas.type.indexOf('image/') !== 0) {
             fotoProfilTidakBisaDipakai();
             return;
           }
-
-          var pilihan = ++nomorPilihanFotoProfil;
-          var urlBaru;
-          try {
-            urlBaru = URL.createObjectURL(berkas);
-          } catch (e) {
-            fotoProfilTidakBisaDipakai();
+          if (berkas.size > 15 * 1024 * 1024) {
+            fotoProfilTidakBisaDipakai('Foto itu terlalu besar, coba pilih gambar di bawah 15 MB ya.');
             return;
           }
-          statusFotoProfil.textContent = 'Menyiapkan fotomu…';
-
-          /* Foto diuji dulu supaya gambar yang tidak terbaca tidak
-             menggantikan inisial atau foto yang sedang tampil. */
-          var ujiFoto = new Image();
-          ujiFoto.onload = function () {
-            if (pilihan !== nomorPilihanFotoProfil) {
-              URL.revokeObjectURL(urlBaru);
-              return;
+          var pilihan = ++nomorPilihanFotoProfil;
+          var fotoSebelumnya = urlFotoProfil;
+          kunciTombolFotoProfil(true);
+          statusFotoProfil.textContent = 'Menyiapkan dan menyimpan fotomu…';
+          try {
+            var dataUrl = await siapkanFotoProfil(berkas);
+            if (pilihan !== nomorPilihanFotoProfil) return;
+            tampilkanFotoProfil(dataUrl);
+            await simpanFotoProfil(dataUrl);
+            if (pilihan !== nomorPilihanFotoProfil) return;
+            statusFotoProfil.textContent = 'Foto profilmu sudah tersimpan di akunmu.';
+            toast('Foto profil sudah tersimpan');
+          } catch (e) {
+            if (pilihan === nomorPilihanFotoProfil) {
+              tampilkanFotoProfil(fotoSebelumnya);
+              fotoProfilTidakBisaDipakai('Foto belum tersimpan. Periksa koneksimu lalu coba lagi ya.');
             }
-            var urlLama = urlFotoProfil;
-            urlFotoProfil = urlBaru;
-            tampilkanFotoProfil(urlFotoProfil);
-            if (urlLama) URL.revokeObjectURL(urlLama);
-            statusFotoProfil.textContent = 'Foto profilmu sudah tampil untuk sesi ini.';
-            toast('Foto profil sudah dipasang untuk sesi ini');
-          };
-          ujiFoto.onerror = function () {
-            URL.revokeObjectURL(urlBaru);
-            if (pilihan === nomorPilihanFotoProfil) fotoProfilTidakBisaDipakai();
-          };
-          ujiFoto.src = urlBaru;
+          } finally {
+            if (pilihan === nomorPilihanFotoProfil) kunciTombolFotoProfil(false);
+          }
         });
-        tombolHapusFotoProfil.addEventListener('click', function () {
-          nomorPilihanFotoProfil++;
-          var urlLama = urlFotoProfil;
-          urlFotoProfil = null;
-          tampilkanFotoProfil(null);
-          if (urlLama) URL.revokeObjectURL(urlLama);
-          statusFotoProfil.textContent = 'Foto sudah dihapus dan avatar kembali memakai inisial GR.';
-          toast('Foto profil dihapus dari sesi ini');
+        tombolHapusFotoProfil.addEventListener('click', async function () {
+          if (sedangMenyimpanFotoProfil) return;
+          var fotoSebelumnya = urlFotoProfil;
+          var pilihan = ++nomorPilihanFotoProfil;
+          kunciTombolFotoProfil(true);
+          statusFotoProfil.textContent = 'Menghapus foto profilmu…';
+          try {
+            await simpanFotoProfil(null);
+            if (pilihan !== nomorPilihanFotoProfil) return;
+            tampilkanFotoProfil(null);
+            statusFotoProfil.textContent = 'Foto sudah dihapus dan avatar kembali memakai inisialmu.';
+            toast('Foto profil sudah dihapus');
+          } catch (e) {
+            if (pilihan === nomorPilihanFotoProfil) {
+              tampilkanFotoProfil(fotoSebelumnya);
+              statusFotoProfil.textContent = 'Foto belum terhapus. Periksa koneksimu lalu coba lagi ya.';
+              toast('Foto belum terhapus');
+            }
+          } finally {
+            if (pilihan === nomorPilihanFotoProfil) kunciTombolFotoProfil(false);
+          }
         });
 
         /* ---------- Tanggal berjalan mengikuti jam perangkat ----------
@@ -5003,6 +5116,8 @@ window.__kalamBaruProfil=function(profil){
   $('baru-nama-profil').textContent=nama;
   $('baru-peran-profil').textContent=profil.jabatan||({admin_inti:'Admin Inti',pengurus:'Pengurus',anggota:'Anggota KALAM'}[profil.peran]||'Anggota KALAM');
   if(['admin_inti','pengurus'].includes(profil.peran))$('baru-form-catatan').hidden=false;
+  if(window.__kalamAturInisialProfil)window.__kalamAturInisialProfil(nama);
+  if(window.__kalamTampilkanFotoProfil)window.__kalamTampilkanFotoProfil(profil.foto_url||null);
   muatJobdesk(); muatCatatan(); muatJadwalDb();
 };
 /* ---------- Jadwal ---------- */
