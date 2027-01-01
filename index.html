@@ -4320,7 +4320,7 @@ function tampilMenunggu(){
   document.getElementById('kalam-auth')?.remove();
   const o=el(`<div id="kalam-auth"><div class="kotak">
     <h2>Sebentar lagi, ${escK(profilSaya?String(profilSaya.nama||'').split(' ')[0]:'')}</h2>
-    <p>Akunmu sudah terdaftar dan sedang menunggu acc Admin Inti KALAM. Konfirmasi email, bila tadi diminta, bukan persetujuan akun. Nanti setelah di-acc, kamu bisa memakai semua fiturnya.</p>
+    <p>Akunmu sudah terdaftar dan sedang menunggu acc Admin Inti KALAM. Konfirmasi email, bila tadi diminta, bukan persetujuan akun. Setelah di-acc, masuk dengan pilihan Rijal/Nisaa. Sambil menunggu, tambahkan aplikasi ke Layar Utama dan aktifkan notifikasi.</p>
     <button id="ka-keluar">Keluar</button></div></div>`);
   document.body.appendChild(o);
   o.querySelector('#ka-keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
@@ -5366,23 +5366,17 @@ setInterval(segarkanAdmin,1500);jadwalSembunyi();
     o.setAttribute('aria-label','Alur masuk Aplikasi Keluarga KALAM');
     o.innerHTML='<div class="alur-kotak">'
       +'<img class="alur-logo" src="icon.svg" alt="Logo KALAM">'
-      +'<h2>Selamat datang di Keluarga KALAM</h2>'
-      +'<p class="alur-pembuka">Ini rumah digital kita di LDK KALAM UPI: jobdesk harian, jadwal dan pengumuman, catatan pimpinan, perpustakaan, habits, dan presensi. Pelan-pelan saja, lima langkah ini membawamu masuk.</p>'
+      +'<h2>Alur masuk</h2>'
+      +''
       +'<ol>'
-      +'<li><span class="alur-nomor">1</span><span><h3>Klik tautan aplikasi</h3><p>Kamu sudah sampai di sini dari tautan yang dibagikan pengurus. Simpan tautannya, atau sekalian tambahkan ke Layar Utama pada langkah keempat.</p></span></li>'
-      +'<li><span class="alur-nomor">2</span><span><h3>Daftar akun</h3><p>Isi <b>nama lengkap, NIM, status keanggotaan atau jabatan di KALAM, pilihan Rijal/Nisaa, email, dan kata sandi</b>. Email apa saja boleh, tidak harus email kampus.</p></span></li>'
-      +'<li><span class="alur-nomor">3</span><span><h3>Konfirmasi email, lalu menunggu acc</h3><p>Bila diminta, buka tautan konfirmasi di emailmu. Itu hanya membuktikan emailmu, bukan persetujuan akun. Sesudahnya akunmu <b>menunggu acc Admin Inti</b> di Dashboard, diperiksa nama, NIM, dan status keanggotaan atau jabatanmu. Setelah disetujui, kamu bisa masuk dan memakai semua fiturnya.</p></span></li>'
-      +'<li><span class="alur-nomor">4</span><span><h3>Tambahkan ke Layar Utama</h3>'
-      +'<p><b>iPhone (Safari):</b> tekan tombol <b>Bagikan</b>, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</p>'
-      +'<p><b>Android (Chrome):</b> tekan menu <b>titik tiga</b>, pilih <b>Tambah ke layar utama</b> atau <b>Instal aplikasi</b>, lalu <b>Instal</b>.</p>'
-      +'<p>Sesudah ikon KALAM muncul, buka aplikasi dari ikon itu dan aktifkan notifikasi sekali, supaya kabar pengurus berbunyi tikk di HP-mu.</p></span></li>'
-      +'<li><span class="alur-nomor">5</span><span><h3>Masuk dan mulai jobdesk pertama</h3><p>Setelah di-acc, masuk dengan email, kata sandi, dan pilihan <b>Rijal/Nisaa</b>. Lalu tulis jobdesk pertamamu di Amanahku, satu saja dulu, tidak perlu sekaligus.</p></span></li>'
-      +'</ol>'
+      +'<li><span class="alur-nomor">1</span><span><h3>Daftar atau masuk</h3><p>Daftar: nama, NIM, status keanggotaan atau jabatan, Rijal/Nisaa, email, kata sandi.</p></span></li>'
+      +'<li><span class="alur-nomor">2</span><span><h3>Konfirmasi email bila diminta</h3><p>Buka tautan di emailmu. Itu bukan persetujuan akun.</p></span></li>'
+      +'<li><span class="alur-nomor">3</span><span><h3>Menunggu acc Admin Inti</h3><p>Setelah disetujui, masuk dengan pilihan Rijal/Nisaa.</p></span></li>'
+      +'<li><span class="alur-nomor">4</span><span><h3>Tambahkan ke Layar Utama</h3><p><b>iPhone:</b> Bagikan, lalu Tambah ke Layar Utama.</p><p><b>Android:</b> menu titik tiga, lalu Tambah ke layar utama atau Instal aplikasi.</p><p>Buka dari ikon KALAM, aktifkan notifikasi sekali.</p></span></li>'
++'</ol>'
       +'<div class="alur-tombol">'
-      +'<button type="button" id="alur-daftar">Daftar akun</button>'
-      +'<button type="button" class="alur-sekunder" id="alur-instal" hidden>Instal ke Layar Utama</button>'
-      +'<button type="button" class="alur-sekunder" id="alur-masuk-akun">Sudah punya akun, masuk</button>'
-      +'<button type="button" class="alur-tautan" id="alur-lewati">Lewati, lihat-lihat dulu</button>'
+            +'<button type="button" class="alur-sekunder" id="alur-instal" hidden>Instal ke Layar Utama</button>'
+            +'<button type="button" id="alur-tutup">Tutup</button>'
       +'</div><p class="alur-status" id="alur-status" aria-live="polite"></p></div>';
     document.body.appendChild(o);
     o.scrollTop=0;
@@ -5396,9 +5390,9 @@ setInterval(segarkanAdmin,1500);jadwalSembunyi();
       try{var hasil=await promptInstal.userChoice;if(hasil&&hasil.outcome==='accepted')status.textContent='Alhamdulillah, ikon KALAM sedang ditambahkan ke Layar Utama.';else status.textContent='Tidak apa-apa, kamu tetap bisa menambahkannya nanti dari menu browser.'}catch(e){}
       promptInstal=null;tombolInstal.hidden=true;
     };
-    o.querySelector('#alur-daftar').onclick=function(){keFormulir(true)};
-    o.querySelector('#alur-masuk-akun').onclick=function(){keFormulir(false)};
-    o.querySelector('#alur-lewati').onclick=function(){tutup(true);var lihat=document.getElementById('ka-lihat');if(lihat)lihat.click()};
+    
+    
+    o.querySelector('#alur-tutup').onclick=function(){tutup(true)};
   }
   window.__kalamTampilAlurMasuk=tampilkan;
   // Menu membuka lagi dari Profil dan Lainnya.
@@ -5428,7 +5422,7 @@ setInterval(segarkanAdmin,1500);jadwalSembunyi();
   function siap(){
     pasangMenuProfil();pasangTombolMenunggu();
     var dilihat=false;try{dilihat=localStorage.getItem(KUNCI)==='1'}catch(e){}
-    if(!dilihat&&!adaSesi())tampilkan();
+    // Tanpa layar sambutan: klik tautan langsung ke daftar atau masuk.
   }
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',siap);else siap();
   new MutationObserver(function(){pasangMenuProfil();pasangTombolMenunggu()}).observe(document.body,{childList:true,subtree:true});
