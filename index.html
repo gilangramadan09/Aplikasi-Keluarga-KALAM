@@ -4869,6 +4869,60 @@ const css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 let profilSaya=null;window.__kalamSb=sb;window.__kalamProfil=function(){return profilSaya};
 function el(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
+// Notifikasi: satu pengumuman/jadwal hanya berbunyi sekali di tiap HP.
+// Penandanya penanda unik (pengumuman:<id> / jadwal:<id>) yang disimpan di
+// localStorage dan Cache Storage. Cache Storage dipakai bersama service
+// worker, jadi notifikasi push dan notifikasi dalam aplikasi tidak dobel.
+function ringkasNotif(teks,maks){
+  const bersih=String(teks==null?'':teks).replace(/\s+/g,' ').trim();
+  const batas=maks||160;
+  if(bersih.length<=batas)return bersih;
+  return bersih.slice(0,batas-1).replace(/\s+\S*$/,'')+'…';
+}
+function deskripsiJadwal(x){
+  const bagian=[];
+  if(x&&x.tanggal){
+    const t=new Date(x.tanggal+'T00:00:00');
+    bagian.push(isNaN(t)?x.tanggal:t.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  }
+  const jamMulai=x&&x.jam_mulai?String(x.jam_mulai).slice(0,5).replace(':','.'):'';
+  const jamSelesai=x&&x.jam_selesai?String(x.jam_selesai).slice(0,5).replace(':','.'):'';
+  if(jamMulai)bagian.push(jamSelesai?jamMulai+'–'+jamSelesai+' WIB':jamMulai+' WIB');
+  if(x&&x.tempat)bagian.push(x.tempat);
+  if(x&&x.keterangan)bagian.push(x.keterangan);
+  return bagian.join(' · ');
+}
+const NOTIF_CACHE='kalam-notif-sudah-v1';
+function notifSudahTersimpan(){
+  try{return JSON.parse(localStorage.getItem('kalam-notif-sudah')||'[]')}catch(e){return[]}
+}
+async function sudahDinotifikasi(id){
+  if(!id)return true;
+  if(notifSudahTersimpan().includes(id))return true;
+  try{
+    const cache=await caches.open(NOTIF_CACHE);
+    return !!(await cache.match(new Request(location.origin+'/__kalam_notif__/'+encodeURIComponent(id))));
+  }catch(e){return false}
+}
+async function tandaiDinotifikasi(id){
+  if(!id)return;
+  try{
+    const daftar=notifSudahTersimpan();
+    if(!daftar.includes(id)){daftar.push(id);localStorage.setItem('kalam-notif-sudah',JSON.stringify(daftar.slice(-200)))}
+  }catch(e){}
+  try{
+    const cache=await caches.open(NOTIF_CACHE);
+    await cache.put(new Request(location.origin+'/__kalam_notif__/'+encodeURIComponent(id)),new Response('1'));
+  }catch(e){}
+}
+async function tampilkanNotifikasi(item){
+  const pilihan={body:ringkasNotif(item.isi),tag:item.id,renotify:false,icon:'icon.svg',badge:'icon.svg',data:{url:'/',id:item.id}};
+  if('serviceWorker' in navigator){
+    const reg=await navigator.serviceWorker.ready;
+    if(reg&&reg.showNotification){await reg.showNotification(item.judul,pilihan);return}
+  }
+  new Notification(item.judul,pilihan);
+}
 function tampilAuth(mode){
   document.getElementById('kalam-auth')?.remove();
   const daftar=mode==='daftar';
@@ -4959,13 +5013,19 @@ async function panelAdmin(){
   document.body.appendChild(p);
   p.querySelector('#kp-tutup').onclick=()=>p.remove();
   p.querySelector('#kp-keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
-  p.querySelector('#kp-kirim').onclick=async()=>{
-    const {error}=await sb.from('pengumuman').insert({judul:p.querySelector('#kp-judul').value,isi:p.querySelector('#kp-isi').value,dibuat_oleh:profilSaya.id});
-    if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({judul:p.querySelector('#kp-judul').value,isi:p.querySelector('#kp-isi').value,subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}alert(error?error.message:'Pengumuman terbit dan notifikasi terkirim ke HP anggota.');
+  p.querySelector('#kp-kirim').onclick=async(ev)=>{
+    const tombol=ev.currentTarget;if(tombol.disabled)return;tombol.disabled=true;
+    const judul=p.querySelector('#kp-judul').value.trim(),isi=p.querySelector('#kp-isi').value.trim();
+    const {data:baris,error}=await sb.from('pengumuman').insert({judul,isi,dibuat_oleh:profilSaya.id}).select().single();
+    if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'pengumuman:'+(baris&&baris.id),judul,isi,subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}
+    tombol.disabled=false;alert(error?error.message:'Pengumuman terbit dan notifikasi terkirim ke HP anggota.');
   };
-  p.querySelector('#kj-kirim').onclick=async()=>{
-    const {error}=await sb.from('jadwal').insert({nama_kegiatan:p.querySelector('#kj-nama').value,tanggal:p.querySelector('#kj-tanggal').value,jam_mulai:p.querySelector('#kj-jam').value||null,tempat:p.querySelector('#kj-tempat').value||null,dibuat_oleh:profilSaya.id});
-    if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({judul:'Info rapat: '+p.querySelector('#kj-nama').value,isi:p.querySelector('#kj-tanggal').value+' '+(p.querySelector('#kj-jam').value||'')+' '+(p.querySelector('#kj-tempat').value||''),subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}alert(error?error.message:'Jadwal tersimpan dan notifikasi terkirim ke HP anggota.');
+  p.querySelector('#kj-kirim').onclick=async(ev)=>{
+    const tombol=ev.currentTarget;if(tombol.disabled)return;tombol.disabled=true;
+    const jadwalBaru={nama_kegiatan:p.querySelector('#kj-nama').value.trim(),tanggal:p.querySelector('#kj-tanggal').value,jam_mulai:p.querySelector('#kj-jam').value||null,tempat:p.querySelector('#kj-tempat').value.trim()||null};
+    const {data:baris,error}=await sb.from('jadwal').insert({...jadwalBaru,dibuat_oleh:profilSaya.id}).select().single();
+    if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'jadwal:'+(baris&&baris.id),judul:jadwalBaru.nama_kegiatan,isi:deskripsiJadwal(jadwalBaru),subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}
+    tombol.disabled=false;alert(error?error.message:'Jadwal tersimpan dan notifikasi terkirim ke HP anggota.');
   };
   const {data:menunggu}=await sb.from('profil').select('*').eq('status','menunggu');
   const wadah=p.querySelector('#kp-menunggu');
@@ -5080,11 +5140,13 @@ async function mulai(){
   muatPengumuman();if(window.__kalamBaruProfil)window.__kalamBaruProfil(profil);
   // Notifikasi kabar rapat & pengumuman
   async function muatNotifikasi(){
+    if(window.__kalamNotifJalan)return;window.__kalamNotifJalan=true;
+    try{
     const [{data:peng},{data:jad}]=await Promise.all([
       sb.from('pengumuman').select('*').order('dibuat_pada',{ascending:false}).limit(10),
       sb.from('jadwal').select('*').gte('tanggal',new Date().toISOString().slice(0,10)).order('tanggal').limit(10)]);
-    const items=[...(peng||[]).map(x=>({judul:x.judul,isi:x.isi,waktu:x.dibuat_pada,jenis:'Pengumuman'})),
-                 ...(jad||[]).map(x=>({judul:'Rapat / kegiatan: '+x.nama_kegiatan,isi:x.tanggal+' '+(x.jam_mulai||'')+' '+(x.tempat||''),waktu:x.dibuat_pada,jenis:'Jadwal'}))]
+    const items=[...(peng||[]).map(x=>({id:'pengumuman:'+x.id,judul:x.judul,isi:x.isi,waktu:x.dibuat_pada,jenis:'Pengumuman'})),
+                 ...(jad||[]).map(x=>({id:'jadwal:'+x.id,judul:x.nama_kegiatan,isi:deskripsiJadwal(x),waktu:x.dibuat_pada,jenis:'Jadwal'}))]
                  .sort((a,b)=>new Date(b.waktu)-new Date(a.waktu));
     const terakhir=localStorage.getItem('kalam-notif-terakhir')||'';
     const baru=items.filter(x=>x.waktu>terakhir).length;
@@ -5093,6 +5155,7 @@ async function mulai(){
     tombol.textContent=baru?('Notifikasi · '+baru+' baru'):'Notifikasi';
     tombol.onclick=()=>{
       localStorage.setItem('kalam-notif-terakhir',new Date().toISOString());
+      items.forEach(x=>tandaiDinotifikasi(x.id));
       tombol.textContent='Notifikasi';
       const p=el(`<div id="kalam-panel"><div class="lembar"><h3 style="margin-top:0">Kabar untukmu</h3>
         ${items.length?items.map(x=>`<div class="baris"><b>${x.judul}</b><br><span class="kecil">${x.jenis} · ${x.isi}</span></div>`).join(''):'<div class="baris">Belum ada kabar baru. Nanti pengumuman dan info rapat dari pengurus muncul di sini.</div>'}
@@ -5103,9 +5166,22 @@ async function mulai(){
       const btnAktif=p.querySelector('#kalam-notif-aktifkan');
       if(btnAktif)btnAktif.onclick=async()=>{localStorage.setItem('kalam-notif-ditanya','1');await aktifkanPush();p.remove();};
     };
-    if(baru&&'Notification' in window&&Notification.permission==='granted'){
-      new Notification('Kabar Keluarga KALAM',{body:items[0].judul});try{const ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1560;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}
+    // Pertama kali penanda dipakai, kabar yang sudah ada ditandai tanpa
+    // berbunyi lagi. Sesudah itu hanya kabar yang belum pernah dinotifikasi
+    // yang muncul, masing-masing satu kali, judul di atas dan deskripsi
+    // isi pengumuman atau keterangan jadwal di bawahnya.
+    if(!localStorage.getItem('kalam-notif-penanda-v2')){
+      await Promise.all(items.map(x=>tandaiDinotifikasi(x.id)));
+      localStorage.setItem('kalam-notif-penanda-v2','1');
+    }else if('Notification' in window&&Notification.permission==='granted'){
+      let adaBaru=false;
+      for(const item of [...items].reverse()){
+        if(await sudahDinotifikasi(item.id))continue;
+        try{await tampilkanNotifikasi(item);await tandaiDinotifikasi(item.id);adaBaru=true}catch(e){}
+      }
+      if(adaBaru){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1560;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
     }
+    }finally{window.__kalamNotifJalan=false}
   }
   muatNotifikasi(); setInterval(muatNotifikasi,60000);
   // Push notification sungguhan: HP berbunyi walau aplikasi tertutup
