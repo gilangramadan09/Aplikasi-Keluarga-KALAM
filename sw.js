@@ -1,4 +1,4 @@
-const C = 'keluarga-kalam-v27';
+const C = 'keluarga-kalam-v28';
 // Hanya aset aplikasi same-origin yang aman yang boleh di-cache.
 // Respons Supabase, API, auth, dan data privat tidak pernah disimpan.
 const ASET_AMAN = new Set([
