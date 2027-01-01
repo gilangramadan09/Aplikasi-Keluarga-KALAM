@@ -13,7 +13,9 @@
     <meta property="og:title" content="Aplikasi Keluarga KALAM" />
     <meta property="og:description" content="Assalamu'alaikum, Keluarga KALAM. Jobdesk, jadwal, pengumuman, dan amanah kita dalam satu aplikasi." />
     <meta property="og:url" content="https://aplikasi-keluarga-kalam-app.vercel.app/" />
-    <meta property="og:image" content="https://aplikasi-keluarga-kalam-app.vercel.app/api/og?v=20" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:image" content="https://aplikasi-keluarga-kalam-app.vercel.app/api/og.jpg?v=23" />
+    <meta property="og:image:secure_url" content="https://aplikasi-keluarga-kalam-app.vercel.app/api/og.jpg?v=23" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -21,7 +23,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Aplikasi Keluarga KALAM" />
     <meta name="twitter:description" content="Assalamu'alaikum, Keluarga KALAM. Jobdesk, jadwal, pengumuman, dan amanah kita dalam satu aplikasi." />
-    <meta name="twitter:image" content="https://aplikasi-keluarga-kalam-app.vercel.app/api/og?v=20" />
+    <meta name="twitter:image" content="https://aplikasi-keluarga-kalam-app.vercel.app/api/og.jpg?v=23" />
+    <meta name="twitter:image:type" content="image/jpeg" />
+    <meta name="twitter:image:width" content="1200" />
+    <meta name="twitter:image:height" content="630" />
+    <meta name="twitter:image:alt" content="Kotak Hero Aplikasi Keluarga KALAM dengan foto bersama ikhwan KALAM" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@600..900&family=Nunito+Sans:wght@400..800&display=swap" rel="stylesheet" />
@@ -4320,6 +4326,19 @@ const css=document.createElement('style');css.textContent=`
 #kalam-panel button{padding:11px 16px;border:0;border-radius:14px;background:#194350;color:#fff;font:inherit;font-weight:800;cursor:pointer;margin:2px 4px 2px 0}
 #kalam-panel .baris{background:#fff;border:1px solid #e3ecef;border-radius:16px;padding:12px 14px;margin:0 0 9px;font-size:14px}
 #kalam-panel .kecil{font-size:12px;color:#6b7d80}
+#kalam-panel .acc-kotak{background:#eef6f1;border:2px solid #194350;border-radius:22px;padding:16px;margin:16px 0 4px}
+#kalam-panel .acc-kepala{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#kalam-panel .acc-kepala h3{margin:0;font-size:19px}
+#kalam-panel .acc-jumlah{flex:none;background:#194350;color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:900;white-space:nowrap}
+#kalam-panel .acc-penjelasan{font-size:13px;line-height:1.55;color:#476068;margin:7px 0 13px}
+#kalam-panel .acc-anggota{background:#fff;border:1px solid #cfdfd6;border-radius:18px;padding:14px;margin:0 0 10px}
+#kalam-panel .acc-nama{font-family:Nunito,sans-serif;font-weight:900;color:#194350;font-size:16px;line-height:1.3}
+#kalam-panel .acc-detail{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:10px 0 12px;font-size:13px;line-height:1.4;color:#334e55}
+#kalam-panel .acc-detail span{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#7a8a8d}
+#kalam-panel .acc-label{display:block;font-size:12px;font-weight:900;color:#194350;margin:0 0 6px}
+#kalam-panel .acc-tombol{width:100%;padding:13px 16px;margin:0;background:#3e7d44}
+#kalam-panel .acc-tombol:disabled{opacity:.55;cursor:wait}
+#kalam-panel .acc-kosong{background:#fff;border:1px dashed #b9d2c5;border-radius:16px;padding:14px;font-size:14px;color:#476068}
 #kalam-panel .pantau-hari{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
 #kalam-panel .pantau-hari::-webkit-scrollbar{display:none}
 #kalam-panel .pantau-hari button{flex:none;background:#fff;color:#194350;border:1.5px solid #d7e4e7;border-radius:999px;padding:8px 13px;font-size:13px;margin:0}
@@ -4437,7 +4456,7 @@ function tampilAuth(mode){
         const rijalNisaa=o.querySelector('input[name="ka-rijal-nisaa"]:checked')?.value;
         if(!nama||!nim||!divisi||!rijalNisaa||!email||!password)throw new Error('Semua kolom wajib diisi ya, termasuk NIM dan pilihan Rijal/Nisaa.');
         simpanRijalNisaaLokal(email,rijalNisaa);
-        const {data,error}=await sb.auth.signUp({email,password});
+        const {data,error}=await sb.auth.signUp({email,password,options:{data:{nama,nim,jabatan:divisi,rijal_nisaa:rijalNisaa}}});
         if(error)throw error;
         if(data.user){
           simpanRijalNisaaLokal(data.user.id,rijalNisaa);
@@ -4451,9 +4470,9 @@ function tampilAuth(mode){
             if(!hasilUbah.error)e2=null;
             else if(/rijal_nisaa|column|schema cache/i.test(hasilUbah.error.message||'')){e2=null;pesan.dataset.rijalLokal='1'}
           }
-          if(e2)throw e2;
+          if(e2&&data.session)throw e2;
         }
-        pesan.style.color='#194350';pesan.textContent='Terdaftar. Kalau diminta, cek email untuk konfirmasi, lalu masuk. Akunmu menunggu persetujuan pengurus.'+(pesan.dataset.rijalLokal?' Pilihan Rijal/Nisaa sementara tersimpan di HP ini sampai kolom databasenya disiapkan pengurus.':'');
+        pesan.style.color='#194350';pesan.textContent='Terdaftar. Kalau Supabase meminta konfirmasi email, buka tautan di emailmu lalu masuk; konfirmasi itu bukan persetujuan akun. Akunmu tetap menunggu acc Admin Inti di Dashboard.'+(pesan.dataset.rijalLokal?' Pilihan Rijal/Nisaa sementara tersimpan di HP ini sampai kolom databasenya disiapkan pengurus.':'');
       }else{
         const rijalNisaa=o.querySelector('input[name="ka-rijal-nisaa"]:checked')?.value;
         if(!rijalNisaa)throw new Error('Pilih Rijal atau Nisaa dulu ya, sebelum masuk.');
@@ -4471,7 +4490,7 @@ function tampilMenunggu(){
   document.getElementById('kalam-auth')?.remove();
   const o=el(`<div id="kalam-auth"><div class="kotak">
     <h2>Sebentar lagi, ${profilSaya?profilSaya.nama.split(' ')[0]:''}</h2>
-    <p>Akunmu sudah terdaftar dan sedang menunggu persetujuan pengurus KALAM. Nanti setelah disetujui, kamu bisa masuk dan memakai semua fiturnya.</p>
+    <p>Akunmu sudah terdaftar dan sedang menunggu acc Admin Inti KALAM. Konfirmasi email, bila tadi diminta, bukan persetujuan akun. Nanti setelah di-acc, kamu bisa memakai semua fiturnya.</p>
     <button id="ka-keluar">Keluar</button></div></div>`);
   document.body.appendChild(o);
   o.querySelector('#ka-keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
@@ -4494,6 +4513,11 @@ async function panelAdmin(){
   const p=el(`<div id="kalam-panel"><div class="lembar">
     <h3 style="margin-top:0">Dashboard Admin Inti</h3>
     <div class="kecil">Halo ${profilSaya.nama}. Dari sini pengumuman dan jadwal langsung tampil ke anggota.</div>
+    <section class="acc-kotak" aria-label="Kolom khusus acc akun">
+      <div class="acc-kepala"><h3>ACC Akun Baru</h3><span class="acc-jumlah" id="kp-menunggu-jumlah">Memuat…</span></div>
+      <p class="acc-penjelasan">Pendaftar tidak disetujui otomatis dan tidak ada kode Google. Periksa nama, NIM, status keanggotaan atau jabatan, serta Rijal/Nisaa, pilih jenis akunnya, lalu tekan Setujui akun. Admin Inti tidak perlu membuka Supabase untuk acc ini.</p>
+      <div id="kp-menunggu">Memuat…</div>
+    </section>
     <h3>Buat pengumuman</h3>
     <input id="kp-judul" placeholder="Judul pengumuman"><textarea id="kp-isi" rows="3" placeholder="Isi pengumuman"></textarea>
     <button id="kp-kirim">Terbitkan pengumuman</button>
@@ -4501,8 +4525,6 @@ async function panelAdmin(){
     <input id="kj-nama" placeholder="Nama kegiatan"><input id="kj-tanggal" type="date">
     <input id="kj-jam" type="time"><input id="kj-jam-selesai" type="time"><input id="kj-tempat" placeholder="Tempat"><input id="kj-keterangan" placeholder="Keterangan"><input id="kj-pj" placeholder="Penanggung jawab">
     <button id="kj-kirim">Simpan jadwal</button>
-    <h3>Akun menunggu persetujuan</h3><div id="kp-menunggu">Memuat…</div>
-    
     <h3>Ringkasan</h3><div id="kp-ringkas">Memuat…</div>
     <h3>Pemantauan Jobdesk</h3>
     <div class="kecil" style="margin-bottom:9px">Jobdesk anggota yang tersimpan di aplikasi, dikelompokkan per anggota. Bagian ini hanya tampil untuk admin inti.</div>
@@ -4534,18 +4556,29 @@ async function panelAdmin(){
     if(!error){const {data:subs}=await sb.from('langganan_notifikasi').select('langganan');await fetch('/api/kirim-notifikasi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'jadwal:'+(baris&&baris.id),judul:jadwalBaru.nama_kegiatan,isi:deskripsiJadwal(jadwalBaru),subscriptions:(subs||[]).map(x=>x.langganan)})}).catch(()=>{});}
     tombol.disabled=false;if(!error){if(window.__kalamMuatJadwalDb)window.__kalamMuatJadwalDb();panelAdmin()}alert(error?error.message:'Jadwal tersimpan dan notifikasi terkirim ke HP anggota.');
   };
-  const {data:menunggu}=await sb.from('profil').select('*').eq('status','menunggu');
+  const {data:menunggu,error:galatMenunggu}=await sb.from('profil').select('*').eq('status','menunggu').order('dibuat_pada');
   const wadah=p.querySelector('#kp-menunggu');
-  wadah.innerHTML=menunggu&&menunggu.length?'':'<div class="baris">Tidak ada yang menunggu. Semua beres.</div>';
+  const escAcc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const jumlahMenunggu=(menunggu||[]).length;
+  p.querySelector('#kp-menunggu-jumlah').textContent=galatMenunggu?'Gagal dimuat':jumlahMenunggu+' menunggu';
+  wadah.innerHTML=galatMenunggu?'<div class="acc-kosong">Daftar pendaftar belum bisa dimuat. '+escAcc(galatMenunggu.message)+'</div>':(jumlahMenunggu?'':'<div class="acc-kosong">Tidak ada akun yang menunggu acc. Semua beres.</div>');
   (menunggu||[]).forEach(u=>{
-    const b=el(`<div class="baris"><b>${u.nama}</b> <span class="kecil">${u.jabatan||''} · ${labelRijalNisaa(u)} · ${u.nim||''}</span><br>
-      <select><option value="anggota">Anggota non-pengurus</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin Inti</option></select>
-      <button>Setujui</button></div>`);
+    const b=el(`<div class="acc-anggota"><div class="acc-nama">${escAcc(u.nama||'Tanpa nama')}</div>
+      <div class="acc-detail">
+        <div><span>NIM</span>${escAcc(u.nim||'Belum diisi')}</div>
+        <div><span>Rijal/Nisaa</span>${escAcc(labelRijalNisaa(u))}</div>
+        <div style="grid-column:1/-1"><span>Status keanggotaan atau jabatan</span>${escAcc(u.jabatan||'Belum diisi')}</div>
+      </div>
+      <label class="acc-label">Jenis akun</label>
+      <select aria-label="Jenis akun ${escAcc(u.nama||'pendaftar')}"><option value="anggota">Anggota non-pengurus</option><option value="pengurus">Pengurus</option><option value="admin_inti">Admin Inti</option></select>
+      <button class="acc-tombol">Setujui akun</button></div>`);
     if(/ketua umum|ketum|\bBPH\b|sekretaris jenderal|sekjen|kadivan|kepala divisi|kadep|kepala departemen/i.test(u.jabatan||''))b.querySelector('select').value='admin_inti';
     else if(/pengurus|divisi|departemen|staf|staff/i.test(u.jabatan||''))b.querySelector('select').value='pengurus';
-    b.querySelector('button').onclick=async()=>{
+    b.querySelector('button').onclick=async(ev)=>{
+      const tombol=ev.currentTarget;if(tombol.disabled)return;tombol.disabled=true;tombol.textContent='Menyetujui…';
       const {error}=await sb.from('profil').update({status:'disetujui',peran:b.querySelector('select').value}).eq('id',u.id);
-      alert(error?error.message:u.nama+' sudah disetujui.');panelAdmin();
+      alert(error?error.message:u.nama+' sudah disetujui dan bisa masuk memakai semua fitur sesuai jenis akunnya.');
+      if(error){tombol.disabled=false;tombol.textContent='Setujui akun'}else panelAdmin();
     };
     wadah.appendChild(b);
   });
@@ -4642,8 +4675,17 @@ async function mulai(){
   if(!session){tampilAuth('masuk');return}
   let {data:profil}=await sb.from('profil').select('*').eq('id',session.user.id).maybeSingle();
   if(!profil){
-    const nama=(session.user.email||'Anggota KALAM').split('@')[0];
-    await sb.from('profil').insert({id:session.user.id,nama});
+    const meta=session.user.user_metadata||{};
+    const nama=meta.nama||(session.user.email||'Anggota KALAM').split('@')[0];
+    const profilBaru={id:session.user.id,nama};
+    if(meta.nim)profilBaru.nim=meta.nim;
+    if(meta.jabatan)profilBaru.jabatan=meta.jabatan;
+    if(['Rijal','Nisaa'].includes(meta.rijal_nisaa))profilBaru.rijal_nisaa=meta.rijal_nisaa;
+    let hasilProfil=await sb.from('profil').insert(profilBaru);
+    if(hasilProfil.error&&/rijal_nisaa|column|schema cache/i.test(hasilProfil.error.message||'')){
+      delete profilBaru.rijal_nisaa;
+      hasilProfil=await sb.from('profil').insert(profilBaru);
+    }
     ({data:profil}=await sb.from('profil').select('*').eq('id',session.user.id).maybeSingle());
   }
   if(profil){
