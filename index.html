@@ -414,11 +414,6 @@
         display: flex; align-items: center; justify-content: center;
       }
       .avatar-initials { display: block; line-height: 1; letter-spacing: 0; }
-      .avatar-photo {
-        position: absolute; inset: 0; width: 100%; height: 100%;
-        display: block; object-fit: cover; object-position: center;
-      }
-      .has-profile-photo .avatar-initials { visibility: hidden; }
       .date-box {
         flex: none; width: 50px; text-align: center; padding: 10px 0 8px;
         background: var(--gold-soft); border-radius: 25px 25px 13px 13px;
@@ -912,6 +907,21 @@
       .wc .wl { font-size: 11.5px; font-weight: 650; color: var(--muted); line-height: 16px; }
       .wc:last-child .wl { color: var(--teal); font-weight: 850; }
       .feel-week-note { font-size: 13px; color: var(--muted); line-height: 1.72; margin-top: 15px; max-width: 52ch; }
+      .feel-recap { margin-top: 34px; padding: 22px 0 4px; border-top: 1px solid rgba(217, 205, 176, .6); }
+      .feel-recap .feel-privacy { font-size: 13px; color: var(--muted); line-height: 1.7; margin-top: 6px; }
+      .feel-recap-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+      .feel-recap-stat { background: #fff; border: 1px solid rgba(25,67,80,.09); border-radius: 18px; padding: 14px 12px; box-shadow: 0 6px 18px rgba(25,67,80,.04); }
+      .feel-recap-stat strong { display: block; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--teal-dark); overflow-wrap: anywhere; }
+      .feel-recap-stat span { display: block; font-size: 11.5px; line-height: 1.45; color: var(--muted); margin-top: 4px; }
+      .feel-history { margin-top: 18px; }
+      .feel-history-item { padding: 15px 2px; border-bottom: 1px solid rgba(25,67,80,.08); }
+      .feel-history-item:last-child { border-bottom: 0; }
+      .feel-history-item h4 { font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+      .feel-history-item p { font-size: 13px; line-height: 1.65; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+      .feel-download { width: 100%; margin-top: 18px; }
+      .feel-download-status { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 9px; text-align: center; }
+      .feel-download-status:empty { display: none; }
+      @media (max-width: 520px) { .feel-recap-stats { grid-template-columns: 1fr; } }
       @media (max-width: 370px) {
         .feel-sheet { padding: 2px 16px 4px; }
         .mood-face { width: 48px; height: 48px; }
@@ -1008,24 +1018,6 @@
       .profile-card p { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.65; overflow-wrap: anywhere; }
       .profile-identity-card { display: block; }
       .profile-identity { display: flex; gap: 15px; align-items: center; }
-      .profile-photo-tools { position: relative; margin-top: 18px; }
-      .profile-photo-input {
-        position: absolute; width: 1px; height: 1px; opacity: 0;
-        pointer-events: none;
-      }
-      .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
-      .profile-photo-actions .btn-teal {
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      }
-      .profile-photo-actions .btn-teal svg { flex: none; }
-      .profile-photo-actions .profile-photo-remove { background: var(--red-bg); color: var(--red); }
-      .profile-photo-actions .profile-photo-remove:hover { background: #f2d5cb; }
-      .profile-photo-actions button[hidden] { display: none; }
-      .profile-card .profile-photo-note { margin-top: 11px; max-width: 58ch; }
-      .profile-card .profile-photo-status {
-        margin-top: 7px; color: var(--teal); font-weight: 700;
-      }
-      .profile-card .profile-photo-status:empty { display: none; }
       .menu-item {
         display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
         background: none; border: 0; border-bottom: 1px dotted #b5e3ba;
@@ -2653,6 +2645,20 @@ body{background:#ffffff!important}
                 </div>
                 <p class="feel-week-note">Akhir pekan memang cenderung terasa lebih berat, sementara hari-hari saat kebiasaan baikmu lengkap biasanya terasa lebih ringan.</p>
               </section>
+              <section class="feel-recap" aria-label="Rekap perasaan 30 hari terakhir">
+                <h3 class="feel-q">Rekap 30 hari terakhir</h3>
+                <p class="feel-privacy">Rekap ini hanya untukmu. Admin Inti pun tidak bisa membaca catatan perasaanmu.</p>
+                <div class="feel-recap-stats" id="feel-recap-stats">
+                  <div class="feel-recap-stat"><strong>—</strong><span>hari tercatat</span></div>
+                  <div class="feel-recap-stat"><strong>—</strong><span>perasaan terbanyak</span></div>
+                  <div class="feel-recap-stat"><strong>—</strong><span>emosi terbanyak</span></div>
+                </div>
+                <div class="feel-history" id="feel-history">
+                  <div class="feel-history-item"><h4>Riwayat catatanmu</h4><p>Masuk sebagai anggota yang sudah disetujui untuk melihat rekap milikmu sendiri.</p></div>
+                </div>
+                <button class="btn-teal feel-download" type="button" id="btn-feel-download">Unduh rekap saya (CSV)</button>
+                <p class="feel-download-status" id="feel-download-status" role="status" aria-live="polite"></p>
+              </section>
             </section>
 
 
@@ -2857,18 +2863,6 @@ body{background:#ffffff!important}
                     <h3>Gilang Ramadan</h3>
                     <p>Ketua Umum · Periode 2026</p>
                   </div>
-                </div>
-                <div class="profile-photo-tools">
-                  <input class="profile-photo-input" id="profile-photo-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true" />
-                  <div class="profile-photo-actions">
-                    <button class="btn-teal" type="button" id="profile-photo-choose">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>
-                      <span id="profile-photo-choose-label">Tambah foto profil</span>
-                    </button>
-                    <button class="btn-ghost profile-photo-remove" type="button" id="profile-photo-remove" hidden>Hapus foto</button>
-                  </div>
-                  <p class="profile-photo-note">Foto yang kamu pilih akan diperkecil lalu tersimpan di akunmu, jadi tetap tampil sesudah keluar-masuk dan di perangkat lain.</p>
-                  <p class="profile-photo-status" id="profile-photo-status" role="status" aria-live="polite"></p>
                 </div>
               </div>
               <div class="card" style="margin-top:14px">
@@ -3240,20 +3234,10 @@ body{background:#ffffff!important}
           show('login');
           toast('Kamu sudah keluar. Sampai jumpa!');
         });
-        /* ---------- Foto profil tersimpan di akun ----------
-           Foto diperkecil di perangkat, lalu disimpan sebagai data gambar
-           terkompresi pada kolom profil.foto_url milik anggota yang masuk.
-           Dengan begitu foto bertahan sesudah keluar-masuk dan tampil di
-           perangkat lain, tanpa bucket terpisah. Inisial tetap cadangan. */
-        var inputFotoProfil = document.getElementById('profile-photo-input');
-        var tombolPilihFotoProfil = document.getElementById('profile-photo-choose');
-        var labelPilihFotoProfil = document.getElementById('profile-photo-choose-label');
-        var tombolHapusFotoProfil = document.getElementById('profile-photo-remove');
-        var statusFotoProfil = document.getElementById('profile-photo-status');
-        var urlFotoProfil = null;
-        var nomorPilihanFotoProfil = 0;
-        var sedangMenyimpanFotoProfil = false;
-
+        /* ---------- Avatar inisial nama ----------
+           Avatar memakai singkatan nama, misalnya GR untuk Gilang
+           Ramadan. Aplikasi tidak mengunggah, membaca, atau menampilkan
+           foto profil, supaya penyimpanan database tetap ringan. */
         function inisialProfil(nama) {
           var kata = String(nama || '').trim().split(/\s+/).filter(Boolean);
           if (!kata.length) return 'GR';
@@ -3265,181 +3249,7 @@ body{background:#ffffff!important}
             el.textContent = inisial;
           });
         }
-        function fotoProfilValid(url) {
-          return typeof url === 'string' && (
-            /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(url) ||
-            /^https:\/\//i.test(url)
-          );
-        }
-        function tampilkanFotoProfil(url) {
-          urlFotoProfil = fotoProfilValid(url) ? url : null;
-          document.querySelectorAll('[data-profile-avatar]').forEach(function (avatar) {
-            var fotoLama = avatar.querySelector('.avatar-photo');
-            if (fotoLama) fotoLama.remove();
-            avatar.classList.toggle('has-profile-photo', !!urlFotoProfil);
-            if (!urlFotoProfil) return;
-            var foto = document.createElement('img');
-            foto.className = 'avatar-photo';
-            foto.src = urlFotoProfil;
-            foto.alt = avatar.hasAttribute('data-profile-avatar-main') ? 'Foto profil anggota' : '';
-            foto.onerror = function () {
-              foto.remove();
-              avatar.classList.remove('has-profile-photo');
-            };
-            avatar.appendChild(foto);
-          });
-          labelPilihFotoProfil.textContent = urlFotoProfil ? 'Ganti foto profil' : 'Tambah foto profil';
-          tombolHapusFotoProfil.hidden = !urlFotoProfil;
-        }
-        window.__kalamTampilkanFotoProfil = tampilkanFotoProfil;
         window.__kalamAturInisialProfil = aturInisialProfil;
-
-        function fotoProfilTidakBisaDipakai(pesan) {
-          statusFotoProfil.textContent = pesan || 'Foto itu belum bisa dibuka di sini, coba pilih gambar lain ya.';
-          toast('Foto belum bisa dipakai');
-        }
-        function konteksFotoProfil() {
-          var sb = window.__kalamSb;
-          var profil = window.__kalamProfil && window.__kalamProfil();
-          if (!sb || !profil || profil.status !== 'disetujui') return null;
-          return { sb: sb, profil: profil };
-        }
-        function kunciTombolFotoProfil(kunci) {
-          sedangMenyimpanFotoProfil = kunci;
-          tombolPilihFotoProfil.disabled = kunci;
-          tombolHapusFotoProfil.disabled = kunci;
-          tombolPilihFotoProfil.setAttribute('aria-busy', kunci ? 'true' : 'false');
-        }
-
-        async function siapkanFotoProfil(berkas) {
-          var sumber = null;
-          var urlSementara = null;
-          try {
-            if (window.createImageBitmap) {
-              try {
-                sumber = await createImageBitmap(berkas, { imageOrientation: 'from-image' });
-              } catch (e) {
-                sumber = await createImageBitmap(berkas);
-              }
-            } else {
-              urlSementara = URL.createObjectURL(berkas);
-              sumber = await new Promise(function (resolve, reject) {
-                var gambar = new Image();
-                gambar.onload = function () { resolve(gambar); };
-                gambar.onerror = reject;
-                gambar.src = urlSementara;
-              });
-            }
-            var lebarAsli = sumber.width || sumber.naturalWidth;
-            var tinggiAsli = sumber.height || sumber.naturalHeight;
-            if (!lebarAsli || !tinggiAsli) throw new Error('ukuran foto tidak terbaca');
-            var sisiSumber = Math.min(lebarAsli, tinggiAsli);
-            var xSumber = (lebarAsli - sisiSumber) / 2;
-            var ySumber = (tinggiAsli - sisiSumber) / 2;
-            var ukuranPilihan = [512, 448, 384, 320];
-            var mutuPilihan = [0.86, 0.78, 0.7, 0.62];
-            for (var i = 0; i < ukuranPilihan.length; i++) {
-              var ukuran = ukuranPilihan[i];
-              var kanvas = document.createElement('canvas');
-              kanvas.width = ukuran;
-              kanvas.height = ukuran;
-              var konteks = kanvas.getContext('2d');
-              konteks.fillStyle = '#ffffff';
-              konteks.fillRect(0, 0, ukuran, ukuran);
-              konteks.drawImage(sumber, xSumber, ySumber, sisiSumber, sisiSumber, 0, 0, ukuran, ukuran);
-              for (var j = 0; j < mutuPilihan.length; j++) {
-                var dataUrl = kanvas.toDataURL('image/jpeg', mutuPilihan[j]);
-                /* Batas sekitar 220 KB supaya profil tetap ringan dimuat. */
-                if (dataUrl.length <= 300000) return dataUrl;
-              }
-            }
-            throw new Error('foto terlalu besar sesudah diperkecil');
-          } finally {
-            if (sumber && sumber.close) sumber.close();
-            if (urlSementara) URL.revokeObjectURL(urlSementara);
-          }
-        }
-
-        async function simpanFotoProfil(dataUrl) {
-          var konteks = konteksFotoProfil();
-          if (!konteks) throw new Error('masuk dulu sebagai anggota yang disetujui');
-          var hasil = await konteks.sb
-            .from('profil')
-            .update({ foto_url: dataUrl })
-            .eq('id', konteks.profil.id)
-            .select('id,foto_url')
-            .single();
-          if (hasil.error) throw hasil.error;
-          if (!hasil.data || hasil.data.foto_url !== dataUrl) {
-            throw new Error('foto belum terkonfirmasi tersimpan');
-          }
-          konteks.profil.foto_url = dataUrl;
-        }
-
-        tombolPilihFotoProfil.addEventListener('click', function () {
-          if (sedangMenyimpanFotoProfil) return;
-          if (!konteksFotoProfil()) {
-            statusFotoProfil.textContent = 'Masuk dulu sebagai anggota yang sudah disetujui, baru foto profil bisa tersimpan di akunmu.';
-            toast('Masuk dulu untuk menyimpan foto profil');
-            return;
-          }
-          inputFotoProfil.click();
-        });
-        inputFotoProfil.addEventListener('change', async function () {
-          var berkas = inputFotoProfil.files && inputFotoProfil.files[0];
-          inputFotoProfil.value = '';
-          if (!berkas || sedangMenyimpanFotoProfil) return;
-          if (berkas.type && berkas.type.indexOf('image/') !== 0) {
-            fotoProfilTidakBisaDipakai();
-            return;
-          }
-          if (berkas.size > 15 * 1024 * 1024) {
-            fotoProfilTidakBisaDipakai('Foto itu terlalu besar, coba pilih gambar di bawah 15 MB ya.');
-            return;
-          }
-          var pilihan = ++nomorPilihanFotoProfil;
-          var fotoSebelumnya = urlFotoProfil;
-          kunciTombolFotoProfil(true);
-          statusFotoProfil.textContent = 'Menyiapkan dan menyimpan fotomu…';
-          try {
-            var dataUrl = await siapkanFotoProfil(berkas);
-            if (pilihan !== nomorPilihanFotoProfil) return;
-            tampilkanFotoProfil(dataUrl);
-            await simpanFotoProfil(dataUrl);
-            if (pilihan !== nomorPilihanFotoProfil) return;
-            statusFotoProfil.textContent = 'Foto profilmu sudah tersimpan di akunmu.';
-            toast('Foto profil sudah tersimpan');
-          } catch (e) {
-            if (pilihan === nomorPilihanFotoProfil) {
-              tampilkanFotoProfil(fotoSebelumnya);
-              fotoProfilTidakBisaDipakai('Foto belum tersimpan. Periksa koneksimu lalu coba lagi ya.');
-            }
-          } finally {
-            if (pilihan === nomorPilihanFotoProfil) kunciTombolFotoProfil(false);
-          }
-        });
-        tombolHapusFotoProfil.addEventListener('click', async function () {
-          if (sedangMenyimpanFotoProfil) return;
-          var fotoSebelumnya = urlFotoProfil;
-          var pilihan = ++nomorPilihanFotoProfil;
-          kunciTombolFotoProfil(true);
-          statusFotoProfil.textContent = 'Menghapus foto profilmu…';
-          try {
-            await simpanFotoProfil(null);
-            if (pilihan !== nomorPilihanFotoProfil) return;
-            tampilkanFotoProfil(null);
-            statusFotoProfil.textContent = 'Foto sudah dihapus dan avatar kembali memakai inisialmu.';
-            toast('Foto profil sudah dihapus');
-          } catch (e) {
-            if (pilihan === nomorPilihanFotoProfil) {
-              tampilkanFotoProfil(fotoSebelumnya);
-              statusFotoProfil.textContent = 'Foto belum terhapus. Periksa koneksimu lalu coba lagi ya.';
-              toast('Foto belum terhapus');
-            }
-          } finally {
-            if (pilihan === nomorPilihanFotoProfil) kunciTombolFotoProfil(false);
-          }
-        });
 
         /* ---------- Tanggal berjalan mengikuti jam perangkat ----------
            Hari ini dihitung dari jam perangkat saat halaman dibuka, bukan
@@ -5222,7 +5032,6 @@ window.__kalamBaruProfil=function(profil){
   $('baru-peran-profil').textContent=profil.jabatan||({admin_inti:'Admin Inti',pengurus:'Pengurus',anggota:'Anggota KALAM'}[profil.peran]||'Anggota KALAM');
   if(['admin_inti','pengurus'].includes(profil.peran))$('baru-form-catatan').hidden=false;
   if(window.__kalamAturInisialProfil)window.__kalamAturInisialProfil(nama);
-  if(window.__kalamTampilkanFotoProfil)window.__kalamTampilkanFotoProfil(profil.foto_url||null);
   muatJobdesk(); muatCatatan(); muatJadwalDb();
 };
 /* ---------- Jadwal ---------- */
@@ -5491,13 +5300,40 @@ document.addEventListener('click',async e=>{
   const label=$('btn-submit-progres-label');if(label&&!error)label.textContent='Submit ulang Progres hari ini';
 },true);
 
-/* Perasaan: privat milik sendiri di cek_perasaan. */
+/* Perasaan: privat milik sendiri di cek_perasaan. Semua query dibatasi
+   pengguna_id pemilik akun; tidak ada jalur Dashboard atau rekap
+   gabungan untuk data ini, termasuk bagi Admin Inti. */
 const NILAI_MOOD={'Berat':1,'Kurang baik':2,'Biasa saja':3,'Baik':4,'Sangat baik':5};
+let dataPerasaanSaya=[];
+function terbanyak(daftar){
+  const hitung=new Map();
+  daftar.filter(Boolean).forEach(x=>hitung.set(x,(hitung.get(x)||0)+1));
+  let hasil=null;
+  hitung.forEach((jumlah,nama)=>{if(!hasil||jumlah>hasil.jumlah)hasil={nama,jumlah}});
+  return hasil;
+}
+function renderRekapPerasaan(){
+  const stats=$('feel-recap-stats'),riwayat=$('feel-history');
+  if(!stats||!riwayat)return;
+  const perasaan=terbanyak(dataPerasaanSaya.map(x=>x.perasaan));
+  const emosi=terbanyak(dataPerasaanSaya.flatMap(x=>Array.isArray(x.emosi)?x.emosi:[]));
+  const labelEmosi=emosi?emosi.nama.charAt(0).toUpperCase()+emosi.nama.slice(1):'—';
+  stats.innerHTML=
+    '<div class="feel-recap-stat"><strong>'+dataPerasaanSaya.length+' dari 30</strong><span>hari tercatat</span></div>'+
+    '<div class="feel-recap-stat"><strong>'+esc(perasaan?perasaan.nama:'—')+'</strong><span>perasaan terbanyak'+(perasaan?' · '+perasaan.jumlah+' kali':'')+'</span></div>'+
+    '<div class="feel-recap-stat"><strong>'+esc(labelEmosi)+'</strong><span>emosi terbanyak'+(emosi?' · '+emosi.jumlah+' kali':'')+'</span></div>';
+  const urut=[...dataPerasaanSaya].sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+  riwayat.innerHTML=urut.length?urut.map(x=>{
+    const emosiTeks=(Array.isArray(x.emosi)&&x.emosi.length)?x.emosi.join(', '):'tanpa emosi tambahan';
+    return '<div class="feel-history-item"><h4>'+esc(tglPanjang(x.tanggal))+' · '+esc(x.perasaan||'Perasaan belum dipilih')+'</h4><p>Emosi: '+esc(emosiTeks)+'</p>'+(x.kalimat?'<p>“'+esc(x.kalimat)+'”</p>':'')+'</div>';
+  }).join(''):'<div class="feel-history-item"><h4>Belum ada catatan 30 hari terakhir</h4><p>Catatan pertamamu akan tampil di sini, hanya untukmu.</p></div>';
+}
 async function muatPerasaan(){
-  if(!siap())return;
-  const mulai=new Date(hariIni);mulai.setDate(mulai.getDate()-6);
-  try{const {data,error}=await sb().from('cek_perasaan').select('*').eq('pengguna_id',profil().id).gte('tanggal',kunci(mulai)).order('tanggal');
+  if(!siap()){dataPerasaanSaya=[];return}
+  const mulai=new Date(hariIni);mulai.setDate(mulai.getDate()-29);
+  try{const {data,error}=await sb().from('cek_perasaan').select('tanggal,perasaan,emosi,kalimat').eq('pengguna_id',profil().id).gte('tanggal',kunci(mulai)).order('tanggal');
     if(error||!data)return;
+    dataPerasaanSaya=data;
     const kini=data.find(x=>x.tanggal===kunci(hariIni));
     if(kini){
       document.querySelectorAll('.mood').forEach(m=>m.classList.toggle('sel',m.dataset.mood===kini.perasaan));
@@ -5517,8 +5353,36 @@ async function muatPerasaan(){
     });
     const note=document.querySelector('.feel-week-note');
     if(note)note.textContent=data.length?'Grafik ini dari catatan perasaanmu sendiri tujuh hari terakhir. Hanya kamu yang bisa membacanya.':'Belum ada catatan perasaan tujuh hari terakhir. Catatan pertamamu akan tampil di sini.';
+    renderRekapPerasaan();
   }catch(e){}
 }
+function selCsv(nilai){
+  const teks=String(nilai??'');
+  return '"'+teks.replace(/"/g,'""')+'"';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('#btn-feel-download');if(!t)return;
+  const status=$('feel-download-status');
+  if(!siap()){
+    if(status)status.textContent='Masuk sebagai anggota yang sudah disetujui dulu ya, baru rekap milikmu bisa diunduh.';
+    return;
+  }
+  if(!dataPerasaanSaya.length){
+    if(status)status.textContent='Belum ada catatan 30 hari terakhir untuk diunduh.';
+    return;
+  }
+  const baris=[['Tanggal','Perasaan','Emosi','Catatan']];
+  [...dataPerasaanSaya].sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))).forEach(x=>{
+    baris.push([x.tanggal||'',x.perasaan||'',Array.isArray(x.emosi)?x.emosi.join('; '):'',x.kalimat||'']);
+  });
+  const csv='\ufeff'+baris.map(r=>r.map(selCsv).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download='rekap-perasaan-'+kunci(hariIni)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(status)status.textContent='Rekap 30 hari terakhirmu sudah diunduh sebagai CSV.';
+});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('#btn-feel-save');if(!t||!siap())return;
   const mood=document.querySelector('.mood.sel');
