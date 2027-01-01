@@ -2539,11 +2539,19 @@ body{background:#ffffff!important}
 
             <!-- ============ PELATIH DAKWAH ============ -->
 <section class="screen" id="scr-pelatih-dakwah" aria-label="Pelatih Dakwah">
-<div class="page-head"><button class="link-btn" type="button" data-goto="lainnya" style="padding-left:0">← Kembali</button><h2 style="margin-top:6px">Pelatih Dakwah</h2><p>Kita latihan bareng cara menjawab pertanyaan orang lain, berdasarkan kitab-kitab referensi kita.</p></div>
-<div class="card" style="margin-top:12px"><label><strong>Pertanyaan yang kamu terima</strong></label>
-<textarea id="pd-q" rows="3" style="width:100%;margin-top:8px" placeholder="Contoh: Kalau semua sudah ditentukan Allah, buat apa berusaha?"></textarea>
-<button class="btn" type="button" id="pd-btn" style="margin-top:10px">Latih aku menjawab</button>
-<p class="small muted">8 kitab referensi · disebut kitab dan halamannya · tidak mengarang</p></div>
+<div class="page-head"><button class="link-btn" type="button" data-goto="profil-lainnya" style="padding-left:0">← Kembali</button><h2 style="margin-top:6px">Pelatih Dakwah</h2><p>Kita latihan bareng cara menjawab pertanyaan orang lain, berdasarkan kitab-kitab referensi kita.</p></div>
+<div class="card" style="margin-top:12px">
+<p class="small" id="pd-status" style="margin:0 0 10px"><span class="chip amber">Memeriksa status AI…</span></p>
+<label for="pd-q"><strong>Pertanyaan yang kamu terima</strong></label>
+<textarea id="pd-q" rows="3" maxlength="1000" style="width:100%;margin-top:8px" placeholder="Contoh: Kalau semua sudah ditentukan Allah, buat apa berusaha?"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button class="btn" type="button" id="pd-btn">Latih aku menjawab</button>
+<button class="btn" type="button" data-pd-contoh="Kalau semua sudah ditentukan Allah, buat apa berusaha?">Qadla dan qadar</button>
+<button class="btn" type="button" data-pd-contoh="Kenapa harus khilafah, bukankah yang penting syariat diterapkan?">Khilafah</button>
+<button class="btn" type="button" data-pd-contoh="Kenapa Islam tidak diambil yang baiknya saja?">Islam kaffah</button>
+</div>
+<p class="small muted" style="margin-top:10px">8 kitab referensi · disebut kitab dan halamannya · tidak mengarang · batas 10 pertanyaan per hari supaya kuota gratis awet</p>
+<p class="small muted" id="pd-sisa"></p></div>
 <div class="card" id="pd-hasil" style="margin-top:12px"><p>Tulis pertanyaannya, nanti kubantu susun cara menjawabnya pelan-pelan ya.</p></div>
 </section>
 <!-- ============ PROFIL ============ -->
@@ -4652,16 +4660,55 @@ async function mulai(){
 mulai();
 })();
 </script>
-<!-- redeploy notifikasi 2 --><script>
-(function(){var data=[
-{k:['qadar','qadla','takdir','berusaha','nasib'],inti:'Qadla dan qadar bukan alasan berhenti berusaha. Manusia bebas memilih perbuatannya dan akan dimintai pertanggungjawaban atas pilihannya.',dalil:'Nizham Al-Islam, bab Qadla dan Qadar, halaman 27-42. Bedakan perbuatan yang menguasai manusia dengan perbuatan yang dikuasai manusia. Iradah Allah tidak sama dengan paksaan.',kalimat:'Allah tahu apa yang akan kita pilih, tapi yang memilih tetap kita. Karena itu kita berusaha sebaik-baiknya, lalu bertawakal.',latihan:'Coba jawab: berarti orang yang berbuat jahat sudah ditakdirkan jahat dong?'},
-{k:['khilafah','negara islam','pemerintahan'],inti:'Khilafah adalah kepemimpinan umum bagi seluruh kaum muslimin untuk menerapkan syariat Islam dan mengemban dakwah ke seluruh dunia.',dalil:'Daulah Islam dan Konsepsi Politik Hizbut Tahrir. Jelaskan definisinya, lalu dalil kewajibannya, baru jawab keraguan lawan bicara.',kalimat:'Khilafah itu bukan sekadar negara, tapi kepemimpinan yang menerapkan Islam secara menyeluruh dan mengemban dakwahnya.',latihan:'Coba jawab: bukankah yang penting syariatnya diterapkan, tidak harus khilafah?'},
-{k:['kaffah','sebagian','aqidah','syariah'],inti:'Islam adalah akidah dan syariah yang sempurna, wajib diambil seluruhnya, bukan sebagian-sebagian.',dalil:'Bahan Bacaan Seputar Islam Kaffah, bab Islam: Aqidah dan Syariah, halaman 14; keterikatan pada hukum syara halaman 36.',kalimat:'Kalau kita yakin Islam dari Allah, tentu kita ambil semuanya, bukan hanya yang cocok dengan selera kita.',latihan:'Coba jawab: kenapa tidak ambil yang baiknya saja dari Islam?'},
-{k:['pergaulan','pacaran','wanita','laki-laki'],inti:'Sistem pergaulan Islam mengatur interaksi laki-laki dan perempuan untuk menjaga kehormatan dan ketakwaan.',dalil:'Sistem Pergaulan Islam (Nizham Al-Ijtima\'i). Mulai dari pandangan Islam tentang laki-laki dan perempuan, lalu aturan interaksinya.',kalimat:'Islam mengatur pergaulan bukan untuk mengekang, tapi untuk menjaga kehormatan kita semua.',latihan:'Coba jawab: bukankah pacaran itu wajar asal tidak berlebihan?'}
-];
-document.addEventListener('click',function(e){if(e.target.id!=='pd-btn')return;var q=document.getElementById('pd-q').value.toLowerCase();var d=data.find(function(x){return x.k.some(function(k){return q.indexOf(k)>-1})});var h=document.getElementById('pd-hasil');
-if(!d){h.innerHTML='<h3>Belum ada referensinya</h3><p>Maaf ya, pertanyaan ini belum ada di kitab referensi kita. Lebih baik tanyakan dulu ke pengurus, jangan dijawab dengan karangan sendiri.</p>';return;}
-var escPd=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};h.innerHTML='<h3>Inti jawaban</h3><p>'+escPd(d.inti)+'</p><h3>Dalil dan argumen dari kitab</h3><p>'+escPd(d.dalil)+'</p><h3>Urutan menyampaikan</h3><p>Pembuka lembut, pertanyaan balik, penjelasan, lalu penutup yang mengajak berpikir.</p><h3>Contoh kalimat siap ucap</h3><p>"'+escPd(d.kalimat)+'"</p><h3>Yang perlu dihindari</h3><p>Nada menghakimi, takfir, dan debat kusir.</p><h3>Latihan untukmu</h3><p>'+escPd(d.latihan)+'</p>';});})();
+<script>
+(function(){
+var statusEl=document.getElementById('pd-status');
+var hasilEl=document.getElementById('pd-hasil');
+var sisaEl=document.getElementById('pd-sisa');
+var tombol=document.getElementById('pd-btn');
+var isian=document.getElementById('pd-q');
+if(!statusEl||!hasilEl||!tombol||!isian)return;
+var escPd=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function tampilStatus(aktif,pesan){
+  statusEl.innerHTML='<span class="chip '+(aktif?'':'amber')+'">'+escPd(pesan)+'</span>';
+}
+fetch('/api/pelatih-dakwah').then(function(r){return r.json()}).then(function(d){
+  tampilStatus(!!d.aktif,d.aktif?'AI aktif · hanya dari kitab referensi':'AI belum aktif · kunci Qwen belum dipasang di server');
+}).catch(function(){tampilStatus(false,'Status AI belum bisa diperiksa')});
+document.addEventListener('click',function(e){
+  var contoh=e.target.closest?e.target.closest('[data-pd-contoh]'):null;
+  if(contoh){isian.value=contoh.getAttribute('data-pd-contoh');isian.focus();return;}
+  if(e.target.id!=='pd-btn')return;
+  var q=isian.value.trim();
+  if(q.length<8){hasilEl.innerHTML='<p>Tulis dulu pertanyaannya dengan lengkap ya.</p>';return;}
+  tombol.disabled=true;tombol.textContent='Sedang menyusun…';
+  hasilEl.innerHTML='<p>Sebentar ya, kucari dulu di kitab referensi kita…</p>';
+  var sesi=window.__kalamSb?window.__kalamSb.auth.getSession():Promise.resolve({data:{session:null}});
+  sesi.then(function(hasilSesi){
+    var session=hasilSesi&&hasilSesi.data?hasilSesi.data.session:null;
+    if(!session||!session.access_token)throw new Error('Masuk dulu sebagai anggota KALAM ya, supaya kuota AI kita terjaga.');
+    return fetch('/api/pelatih-dakwah',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({pertanyaan:q})});
+  }).then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d}})})
+  .then(function(hasil){
+    var d=hasil.data||{};
+    if(!hasil.ok)throw new Error(d.error||'Pelatih Dakwah belum bisa menjawab.');
+    var html=String(d.jawaban||'').split(/\n{2,}/).map(function(par){
+      return '<p>'+escPd(par).replace(/\n/g,'<br>')+'</p>';
+    }).join('');
+    if(d.sumber&&d.sumber.length){
+      html+='<h3>Sumber kitab</h3><ul>'+d.sumber.map(function(x){
+        return '<li>'+escPd(x.kitab)+(x.halaman?', halaman '+escPd(x.halaman):'')+'</li>';
+      }).join('')+'</ul>';
+    }
+    hasilEl.innerHTML=html||'<p>Pelatih Dakwah belum bisa menjawab.</p>';
+    if(typeof d.sisa==='number')sisaEl.textContent='Sisa jatah latihanmu hari ini: '+d.sisa+' dari '+d.batas+' pertanyaan.';
+  }).catch(function(err){
+    hasilEl.innerHTML='<p>'+escPd(err&&err.message?err.message:'Pelatih Dakwah belum bisa menjawab.')+'</p>';
+  }).finally(function(){
+    tombol.disabled=false;tombol.textContent='Latih aku menjawab';
+  });
+});
+})();
 </script>
 
 <script>
